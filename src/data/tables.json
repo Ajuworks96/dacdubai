@@ -1,0 +1,1030 @@
+{
+  "2d-3d-signage::uc_ue_table_elementor_59e46df": {
+    "slug": "2d-3d-signage",
+    "widgetId": "uc_ue_table_elementor_59e46df",
+    "headers": [
+      "Feature",
+      "The DAC Standard",
+      "Your Benefit"
+    ],
+    "rows": [
+      [
+        {
+          "text": "Light Source",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Premium LED Modules (Samsung/Meanwell components)",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Uniform lighting with no dark spots, superior energy efficiency, and extended lifespan exceeding 50,000 hours",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        }
+      ],
+      [
+        {
+          "text": "Fabrication",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "CNC & Laser Cutting Technology",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Razor-sharp edges and perfect reproduction of your logo’s font and shape with micron-level precision",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        }
+      ],
+      [
+        {
+          "text": "Materials",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "UV-Rated Acrylic & 304/316 Stainless Steel",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Resists yellowing from sun exposure and rusting from humidity in harsh climates",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        }
+      ],
+      [
+        {
+          "text": "Finishing",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Powder Coating & Custom Spray Painting",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Exact color matching to Pantone standards, strictly adhering to your brand guidelines",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        }
+      ]
+    ]
+  },
+  "indoor-signage::uc_ue_table_elementor_ae83163": {
+    "slug": "indoor-signage",
+    "widgetId": "uc_ue_table_elementor_ae83163",
+    "headers": [
+      "Feature",
+      "Indoor Requirement",
+      "DAC LED Specification"
+    ],
+    "rows": [
+      [
+        {
+          "text": "Pixel Pitch",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Needs to be small for close viewing",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "P0.9mm – P4mm (Ultra-Fine to Standard)",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        }
+      ],
+      [
+        {
+          "text": "Brightness",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Moderate (too bright causes eye strain)",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "600 – 1,000 Nits (Adjustable)",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        }
+      ],
+      [
+        {
+          "text": "Refresh Rate",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "High for smooth video/camera compatibility",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "1920Hz – 3840Hz+",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        }
+      ],
+      [
+        {
+          "text": "Viewing Angle",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Wide visibility for side viewing",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "160° Horizontal / 160° Vertical",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        }
+      ],
+      [
+        {
+          "text": "Maintenance",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Space-saving access",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Full Front Service Access (Magnetic Modules)",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        }
+      ],
+      [
+        {
+          "text": "Color Processing",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "High accuracy for brand consistency",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "16-bit grayscale, HDR10 support",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        }
+      ],
+      [
+        {
+          "text": "Operating Temperature",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Climate-controlled environments",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "-10°C to +45°C",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        }
+      ]
+    ]
+  },
+  "interactive-rental-screen::uc_ue_table_elementor_ae83163": {
+    "slug": "interactive-rental-screen",
+    "widgetId": "uc_ue_table_elementor_ae83163",
+    "headers": [
+      "Feature",
+      "DAC Standard",
+      "User Benefit"
+    ],
+    "rows": [
+      [
+        {
+          "text": "Response Time",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "< 0.01 Seconds",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Instant feedback to touch or steps; interaction\nfeels completely natural and responsive",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        }
+      ],
+      [
+        {
+          "text": "Sensor Density",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "High-Density Radar/Capacitive",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Accurate tracking of footsteps and gestures,\neven during fast dancing or rapid movements",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        }
+      ],
+      [
+        {
+          "text": "Load Capacity",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "2,000 kg/m² (Floors)",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Safely supports heavy equipment, vehicles,\nand large crowds without performance\ndegradation",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        }
+      ],
+      [
+        {
+          "text": "Surface Protection",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "IP65 Rating",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Waterproof and dust-resistant; spilled\nbeverages on the dance floor are no problem",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        }
+      ],
+      [
+        {
+          "text": "Calibration",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Environment-Specific",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Optimized for your venue’s unique lighting\nand spatial conditions for perfect accuracy",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        }
+      ]
+    ]
+  },
+  "lcd-video-wall::uc_ue_table_elementor_ed97f38": {
+    "slug": "lcd-video-wall",
+    "widgetId": "uc_ue_table_elementor_ed97f38",
+    "headers": [
+      "Feature",
+      "LCD Video Wall",
+      "LED Video Wall"
+    ],
+    "rows": [
+      [
+        {
+          "text": "Viewing Distance",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Ideal for close viewing (1-3 meters)",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Ideal for close viewing (1-3 meters)",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        }
+      ],
+      [
+        {
+          "text": "Resolution",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Ideal for close viewing (1-3 meters)",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Ideal for close viewing (1-3 meters)",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        }
+      ],
+      [
+        {
+          "text": "Initial Investment",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Ideal for close viewing (1-3 meters)",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Ideal for close viewing (1-3 meters)",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        }
+      ],
+      [
+        {
+          "text": "Brightness",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Ideal for close viewing (1-3 meters)",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Ideal for close viewing (1-3 meters)",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        }
+      ],
+      [
+        {
+          "text": "Maintenance",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Ideal for close viewing (1-3 meters)",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Ideal for close viewing (1-3 meters)",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        }
+      ],
+      [
+        {
+          "text": "Maintenance",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Ideal for close viewing (1-3 meters)",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Ideal for close viewing (1-3 meters)",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        }
+      ],
+      [
+        {
+          "text": "Best application",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Ideal for close viewing (1-3 meters)",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Ideal for close viewing (1-3 meters)",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        }
+      ],
+      [
+        {
+          "text": "Energy Efficiency",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Ideal for close viewing (1-3 meters)",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Ideal for close viewing (1-3 meters)",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        }
+      ]
+    ]
+  },
+  "outdoor-rental-screen::uc_ue_table_elementor_942a33e": {
+    "slug": "outdoor-rental-screen",
+    "widgetId": "uc_ue_table_elementor_942a33e",
+    "headers": [
+      "Feature",
+      "DAC Outdoor Standard",
+      "Your Benefit"
+    ],
+    "rows": [
+      [
+        {
+          "text": "IP Rating",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "IP65 Front & Rear",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Full protection from rain and dust",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        }
+      ],
+      [
+        {
+          "text": "Brightness",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "5,500 – 7,000 Nits",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Sun-readable in direct dayligh",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        }
+      ],
+      [
+        {
+          "text": "Referesh Rate",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "3840Hz+",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Flicker-free live broadcasts",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        }
+      ],
+      [
+        {
+          "text": "Viewing Angle",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "140° (H) / 140° (V)",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Clear visibility across large crowds",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        }
+      ],
+      [
+        {
+          "text": "Operating Temp",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "-20°C to +50°C",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Reliable in extreme heat or cold",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        }
+      ],
+      [
+        {
+          "text": "Cabinet Weight",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Lightweight Design",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Faster setup, safer rigging",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        }
+      ]
+    ]
+  },
+  "outdoor-signage::uc_ue_table_elementor_942a33e": {
+    "slug": "outdoor-signage",
+    "widgetId": "uc_ue_table_elementor_942a33e",
+    "headers": [
+      "Feature",
+      "Importance",
+      "Advantage"
+    ],
+    "rows": [
+      [
+        {
+          "text": "Brightness (Nits)",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Ensures visibility in direct sunlight and all\nweather conditions",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "5,000 to 10,000+ Nits for exceptional clarity",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        }
+      ],
+      [
+        {
+          "text": "IP Rating",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Protection against dust and water ingress for longevity",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Industry-leading IP65/IP67 weatherproof\ndesigns",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        }
+      ],
+      [
+        {
+          "text": "Pixel Pitch (P-Value)",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Determines image clarity based on viewing\ndistance (smaller P-value = higher resolution)",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Full range from P2 to P10+ to optimize clarity\nversus cost",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        }
+      ],
+      [
+        {
+          "text": "Refresh Rate",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Critical for video content and camera capture\nwithout flickering",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "High refresh rates (3,840Hz+) for broadcastquality display",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        }
+      ],
+      [
+        {
+          "text": "Life Span",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Long-term reliability and investment\nprotection",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Up to 100,000 hours of consistent\nperformance",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        }
+      ],
+      [
+        {
+          "text": "Viewing Angle",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Ensures content visibility from multiple\npositions",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Wide 140°+ horizontal and vertical viewing\nangles",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        }
+      ]
+    ]
+  },
+  "poster-rental-screen::uc_ue_table_elementor_942a33e": {
+    "slug": "poster-rental-screen",
+    "widgetId": "uc_ue_table_elementor_942a33e",
+    "headers": [
+      "Feature",
+      "DAC Outdoor Standard",
+      "Your Benefit"
+    ],
+    "rows": [
+      [
+        {
+          "text": "Pixel Pitch",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "P1.8mm – P2.5mm",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Ultra-sharp resolution for close-up viewing and detailed visuals",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        }
+      ],
+      [
+        {
+          "text": "Connectivity",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "HDMI / USB / Wi-Fi / Cloud",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Upload via USB or manage content remotely via phone or PC",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        }
+      ],
+      [
+        {
+          "text": "Brightness",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "800 – 1,200 nits",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Up to 3× brighter than standard TVs for clear indoor visibility",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        }
+      ],
+      [
+        {
+          "text": "Dimensions",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "1920mm × 640mm",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Familiar roll-up banner size with stronger visual impact",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        }
+      ],
+      [
+        {
+          "text": "Weight",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Approx. 35kg (with wheels)",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Easy single-person movement and repositioning",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        }
+      ],
+      [
+        {
+          "text": "Orientation",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Portrait / Landscape",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Flexible setup for different content and venues",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        }
+      ]
+    ]
+  },
+  "pylon-uni-pole-signage::uc_ue_table_elementor_3da2a33": {
+    "slug": "pylon-uni-pole-signage",
+    "widgetId": "uc_ue_table_elementor_3da2a33",
+    "headers": [
+      "Feature",
+      "DAC Assurance",
+      "Why It Matters"
+    ],
+    "rows": [
+      [
+        {
+          "text": "Wind Resistance",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Structural Analysis",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Our poles are engineered to withstand wind speeds up to 180 km/h and sandstorms common in the Gulf region",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        }
+      ],
+      [
+        {
+          "text": "Foundation",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Deep Concrete Piling",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Ensures stability and prevents tilting or shifting over decades of use, even in challenging soil conditions",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        }
+      ],
+      [
+        {
+          "text": "Corrosion Protection",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Hot-Dip Galvanized Steel",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Protects the skeleton of the structure from rust and humidity in coastal environments",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        }
+      ],
+      [
+        {
+          "text": "Thermal Management",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Active Cooling Systems",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Prevents LED screens and electronics from overheating in direct summer sun reaching 50°C+",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        }
+      ],
+      [
+        {
+          "text": "Lighting Protection",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Integrated Surge Arrestors",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        },
+        {
+          "text": "Safeguards expensive LED equipment from electrical damage during storms",
+          "image": "",
+          "buttonText": "Button Text",
+          "buttonLink": ""
+        }
+      ]
+    ]
+  }
+}

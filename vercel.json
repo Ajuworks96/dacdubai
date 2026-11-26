@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/wp-json/:path*",
+      "destination": "https://dacdubai.com/wp-json/:path*"
+    },
+    {
+      "source": "/((?!assets/|wp-content/|services/images/|wp-config\\.json|favicon).*)",
+      "destination": "/index.html"
+    }
+  ]
+}

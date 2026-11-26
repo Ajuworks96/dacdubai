@@ -1,0 +1,24 @@
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # Do not rewrite existing files or directories
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  # Do not mask missing static assets or WP endpoints with index.html
+  RewriteCond %{REQUEST_URI} ^/(wp-json|wp-content|wp-includes|assets|services/images)/ [NC,OR]
+  RewriteCond %{REQUEST_URI} \.(png|jpe?g|webp|avif|gif|svg|ico|css|js|json|map|woff2?|ttf|eot|pdf|mp4|zip|xml|txt)$ [NC]
+  RewriteRule ^ - [R=404,L]
+
+  # Route all frontend paths cleanly to React SPA
+  RewriteRule ^ index.html [L]
+</IfModule>
+
+# Always fetch fresh runtime WordPress backend configuration and app shell
+<FilesMatch "^(index\.html|wp-config\.json)$">
+  <IfModule mod_headers.c>
+    Header set Cache-Control "no-cache, no-store, must-revalidate"
+  </IfModule>
+</FilesMatch>

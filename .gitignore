@@ -1,0 +1,15 @@
+# Dependencies & build output
+node_modules/
+dist/
+.vercel/
+
+# Environment overrides (use .env.example or public/wp-config.json)
+.env
+.env.local
+.env.*.local
+
+# Logs & OS files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db

@@ -1,0 +1,29 @@
+.elementor-1479 .elementor-element.elementor-element-1c04f17{--display:flex;--min-height:350px;--flex-direction:column;--container-widget-width:100%;--container-widget-height:initial;--container-widget-flex-grow:0;--container-widget-align-self:initial;--flex-wrap-mobile:wrap;--justify-content:center;--overlay-opacity:0.5;}.elementor-1479 .elementor-element.elementor-element-1c04f17:not(.elementor-motion-effects-element-type-background), .elementor-1479 .elementor-element.elementor-element-1c04f17 > .elementor-motion-effects-container > .elementor-motion-effects-layer{background-image:url("/wp-content/uploads/2026/03/Gemini_Generated_Image_fr5m89fr5m89fr5m-e1774629432693.png");background-position:center center;background-repeat:no-repeat;background-size:cover;}.elementor-1479 .elementor-element.elementor-element-1c04f17::before, .elementor-1479 .elementor-element.elementor-element-1c04f17 > .elementor-background-video-container::before, .elementor-1479 .elementor-element.elementor-element-1c04f17 > .e-con-inner > .elementor-background-video-container::before, .elementor-1479 .elementor-element.elementor-element-1c04f17 > .elementor-background-slideshow::before, .elementor-1479 .elementor-element.elementor-element-1c04f17 > .e-con-inner > .elementor-background-slideshow::before, .elementor-1479 .elementor-element.elementor-element-1c04f17 > .elementor-motion-effects-container > .elementor-motion-effects-layer::before{background-color:var( --e-global-color-0e463ec );--background-overlay:'';}.elementor-1479 .elementor-element.elementor-element-2fdfbfe{--display:flex;}.elementor-widget-heading .elementor-heading-title{font-family:var( --e-global-typography-primary-font-family ), Sans-serif;font-weight:var( --e-global-typography-primary-font-weight );color:var( --e-global-color-primary );}.elementor-1479 .elementor-element.elementor-element-e15dee8{text-align:center;}.elementor-1479 .elementor-element.elementor-element-e15dee8 .elementor-heading-title{font-family:"Gilroy", Sans-serif;font-size:60px;font-weight:600;color:var( --e-global-color-f861bf6 );}.elementor-widget-text-editor{font-family:var( --e-global-typography-text-font-family ), Sans-serif;font-weight:var( --e-global-typography-text-font-weight );color:var( --e-global-color-text );}.elementor-widget-text-editor.elementor-drop-cap-view-stacked .elementor-drop-cap{background-color:var( --e-global-color-primary );}.elementor-widget-text-editor.elementor-drop-cap-view-framed .elementor-drop-cap, .elementor-widget-text-editor.elementor-drop-cap-view-default .elementor-drop-cap{color:var( --e-global-color-primary );border-color:var( --e-global-color-primary );}.elementor-1479 .elementor-element.elementor-element-417456b{text-align:center;color:var( --e-global-color-f861bf6 );}.elementor-1479 .elementor-element.elementor-element-03197b0{--display:flex;--flex-direction:column;--container-widget-width:100%;--container-widget-height:initial;--container-widget-flex-grow:0;--container-widget-align-self:initial;--flex-wrap-mobile:wrap;--margin-top:50px;--margin-bottom:0px;--margin-left:0px;--margin-right:0px;}.elementor-widget-loop-grid .elementor-button{background-color:var( --e-global-color-accent );font-family:var( --e-global-typography-accent-font-family ), Sans-serif;font-weight:var( --e-global-typography-accent-font-weight );}.elementor-widget-loop-grid .elementor-pagination{font-family:var( --e-global-typography-secondary-font-family ), Sans-serif;font-weight:var( --e-global-typography-secondary-font-weight );}.elementor-widget-loop-grid .e-load-more-message{font-family:var( --e-global-typography-secondary-font-family ), Sans-serif;font-weight:var( --e-global-typography-secondary-font-weight );}.elementor-1479 .elementor-element.elementor-element-53f2dae{--grid-columns:3;}:root{--page-title-display:none;}@media(max-width:1024px){.elementor-1479 .elementor-element.elementor-element-53f2dae{--grid-columns:2;}}@media(min-width:1025px){.elementor-1479 .elementor-element.elementor-element-1c04f17:not(.elementor-motion-effects-element-type-background), .elementor-1479 .elementor-element.elementor-element-1c04f17 > .elementor-motion-effects-container > .elementor-motion-effects-layer{background-attachment:scroll;}}@media(max-width:767px){.elementor-1479 .elementor-element.elementor-element-e15dee8 .elementor-heading-title{font-size:30px;}.elementor-1479 .elementor-element.elementor-element-53f2dae{--grid-columns:1;}}/* Start Custom Fonts CSS */@font-face {
+	font-family: 'Gilroy';
+	font-style: normal;
+	font-weight: bold;
+	font-display: auto;
+	src: url('/wp-content/uploads/2025/10/Gilroy-Bold.ttf') format('truetype');
+}
+@font-face {
+	font-family: 'Gilroy';
+	font-style: normal;
+	font-weight: 500;
+	font-display: auto;
+	src: url('/wp-content/uploads/2025/10/Gilroy-Medium.ttf') format('truetype');
+}
+@font-face {
+	font-family: 'Gilroy';
+	font-style: normal;
+	font-weight: normal;
+	font-display: auto;
+	src: url('/wp-content/uploads/2025/10/Gilroy-Regular.ttf') format('truetype');
+}
+@font-face {
+	font-family: 'Gilroy';
+	font-style: normal;
+	font-weight: 300;
+	font-display: auto;
+	src: url('/wp-content/uploads/2025/10/Gilroy-Light.ttf') format('truetype');
+}
+/* End Custom Fonts CSS */
