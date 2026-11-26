@@ -162,7 +162,7 @@ export async function fetchPageBySlug(slug) {
   const existing = structuredMap[cleanSlug] || null;
 
   try {
-    const liveArr = await wpFetchJson(`/wp-json/wp/v2/pages?slug=${encodeURIComponent(cleanSlug)}`);
+    const liveArr = await wpFetchJson(`/wp-json/wp/v2/pages?slug=${encodeURIComponent(cleanSlug)}&_embed=1`);
     if (Array.isArray(liveArr) && liveArr[0]) {
       const lp = liveArr[0];
       const tablesByKey = await loadTablesFallback();
@@ -171,18 +171,45 @@ export async function fetchPageBySlug(slug) {
       const html = lp.content?.rendered || '';
       const liveIsNewer = isLivePageNewer(lp, existing, rawMatch);
 
-      if (liveIsNewer && html) {
+      if (liveIsNewer) {
+        const cleanTitle = decodeHtmlEntities(lp.title?.rendered || existing?.title || cleanSlug);
+        let parsedSections = html
+          ? parseWpHtmlToSections(html, {
+              slug: lp.slug,
+              bgMap: buildBgMapFromStructured(existing),
+              tablesByKey,
+              liveUeTables: lp.dac_ue_tables || {},
+              pageTitle: cleanTitle,
+            })
+          : [];
+
+        // Auto-add DAC Hero banner when a page is created with WordPress Block Editor / Classic Editor
+        // (without Elementor container sections) so it matches the site design automatically.
+        const hasHeroOrH1 = parsedSections.some(
+          (s) => s.variant === 'hero' || s.blocks?.some((b) => b.type === 'heading' && b.level === 'h1')
+        );
+        if (!hasHeroOrH1) {
+          const featuredBg =
+            lp._embedded?.['wp:featuredmedia']?.[0]?.source_url ||
+            '/wp-content/uploads/2026/02/5IpxpYJeZIEqRAaYop9m8.png';
+          parsedSections = [
+            {
+              id: `${lp.slug}-auto-hero`,
+              variant: 'hero',
+              isDark: true,
+              bgImg: toMirroredAssetUrl(featuredBg),
+              bgCol: '',
+              blocks: [{ type: 'heading', level: 'h1', text: cleanTitle }],
+            },
+            ...parsedSections,
+          ];
+        }
+
         return {
           id: lp.id,
           slug: lp.slug,
-          title: decodeHtmlEntities(lp.title?.rendered || existing?.title || cleanSlug),
-          sections: parseWpHtmlToSections(html, {
-            slug: lp.slug,
-            bgMap: buildBgMapFromStructured(existing),
-            tablesByKey,
-            liveUeTables: lp.dac_ue_tables || {},
-            pageTitle: lp.title?.rendered || existing?.title || cleanSlug,
-          }),
+          title: cleanTitle,
+          sections: parsedSections,
         };
       }
     }

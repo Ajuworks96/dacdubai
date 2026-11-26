@@ -4,8 +4,9 @@ import { fetchPageBySlug } from '../services/wpApi';
 import SectionRenderer from '../components/sections/SectionRenderer';
 
 export default function ServiceDetailPage({ slugOverride = '' }) {
-  const { slug: paramSlug } = useParams();
-  const slug = slugOverride || paramSlug || '';
+  const { slug: paramSlug, '*': wildcardSlug } = useParams();
+  const rawSlug = (slugOverride || paramSlug || wildcardSlug || '').replace(/^\/+|\/+$/g, '');
+  const slug = rawSlug.includes('/') ? rawSlug.split('/').pop() : rawSlug;
   const [page, setPage] = useState(null);
   const [loading, setLoading] = useState(true);
 
