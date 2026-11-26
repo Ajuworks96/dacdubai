@@ -11,27 +11,10 @@ let _pagesFallback = null;
 let _projectsFallback = null;
 let _tablesFallback = null;
 
-async function loadStructuredPages() {
-  if (!_pagesStructured) _pagesStructured = (await import('../data/pages-structured.json')).default;
-  return _pagesStructured;
-}
+// Static snapshot baseline timestamp — any live WP page modified after this re-parses dynamically
+const SNAPSHOT_CUTOFF_MS = Date.parse('2026-11-25T12:00:00Z');
 
-async function loadPagesFallback() {
-  if (!_pagesFallback) _pagesFallback = (await import('../data/pages-fallback.json')).default;
-  return _pagesFallback;
-}
-
-async function loadProjectsFallback() {
-  if (!_projectsFallback) _projectsFallback = (await import('../data/projects.json')).default;
-  return _projectsFallback;
-}
-
-async function loadTablesFallback() {
-  if (!_tablesFallback) _tablesFallback = (await import('../data/tables.json')).default;
-  return _tablesFallback;
-}
-
-async function wpFetchJson(endpoint, timeoutMs = 6000) {
+async function wpRequestJson(endpoint, { method = 'GET', body = null, timeoutMs = 7000 } = {}) {
   await loadRuntimeWpConfig();
   const baseUrl = getWpBaseUrl();
   const useProxy = shouldUseSameOriginProxy();
@@ -44,10 +27,13 @@ async function wpFetchJson(endpoint, timeoutMs = 6000) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
-      const res = await fetch(targetUrl, {
-        signal: controller.signal,
-        headers: { Accept: 'application/json' },
-      });
+      const headers = { Accept: 'application/json' };
+      const init = { method, signal: controller.signal, headers };
+      if (body !== null) {
+        headers['Content-Type'] = 'application/json';
+        init.body = JSON.stringify(body);
+      }
+      const res = await fetch(targetUrl, init);
       const ct = (res.headers.get('content-type') || '').toLowerCase();
       if (!res.ok || ct.includes('text/html')) {
         throw new Error(`WP HTTP ${res.status}`);
@@ -60,6 +46,45 @@ async function wpFetchJson(endpoint, timeoutMs = 6000) {
     }
   }
   throw lastErr || new Error('WordPress API unavailable');
+}
+
+async function wpFetchJson(endpoint, timeoutMs = 6000) {
+  return wpRequestJson(endpoint, { method: 'GET', timeoutMs });
+}
+
+function isLivePageNewer(lp, existing, rawMatch) {
+  if (!existing) return true;
+  if (lp?.dac_ue_tables && Object.keys(lp.dac_ue_tables).length > 0) return true;
+  const baselineMs = rawMatch?.modified ? Date.parse(rawMatch.modified) : SNAPSHOT_CUTOFF_MS;
+  const liveMs = lp?.modified_gmt ? Date.parse(`${lp.modified_gmt}Z`) : lp?.modified ? Date.parse(lp.modified) : 0;
+  return Number.isFinite(liveMs) && Number.isFinite(baselineMs) && liveMs > baselineMs;
+}
+
+const SNAPSHOT_SYNC_LOADER = {
+  structured: () => import('../data/pages-structured.json'),
+  fallback: () => import('../data/pages-fallback.json'),
+  projects: () => import('../data/projects.json'),
+  tables: () => import('../data/tables.json'),
+};
+
+async function loadStructuredPages() {
+  if (!_pagesStructured) _pagesStructured = (await SNAPSHOT_SYNC_LOADER.structured()).default;
+  return _pagesStructured;
+}
+
+async function loadPagesFallback() {
+  if (!_pagesFallback) _pagesFallback = (await SNAPSHOT_SYNC_LOADER.fallback()).default;
+  return _pagesFallback;
+}
+
+async function loadProjectsFallback() {
+  if (!_projectsFallback) _projectsFallback = (await SNAPSHOT_SYNC_LOADER.projects()).default;
+  return _projectsFallback;
+}
+
+async function loadTablesFallback() {
+  if (!_tablesFallback) _tablesFallback = (await SNAPSHOT_SYNC_LOADER.tables()).default;
+  return _tablesFallback;
 }
 
 function buildBgMapFromStructured(structuredPage) {
@@ -106,10 +131,7 @@ export async function fetchAllPages() {
         const html = lp.content?.rendered || '';
         const existing = merged.get(lp.slug);
         const rawMatch = rawBySlug.get(lp.slug);
-        const liveIsNewer =
-          !existing ||
-          (lp.modified && rawMatch?.modified && new Date(lp.modified) > new Date(rawMatch.modified)) ||
-          (lp.dac_ue_tables && Object.keys(lp.dac_ue_tables).length > 0);
+        const liveIsNewer = isLivePageNewer(lp, existing, rawMatch);
 
         if (liveIsNewer && html) {
           merged.set(lp.slug, {
@@ -147,10 +169,7 @@ export async function fetchPageBySlug(slug) {
       const rawPages = await loadPagesFallback();
       const rawMatch = rawPages.find((p) => p.slug === cleanSlug);
       const html = lp.content?.rendered || '';
-      const liveIsNewer =
-        !existing ||
-        (lp.modified && rawMatch?.modified && new Date(lp.modified) > new Date(rawMatch.modified)) ||
-        (lp.dac_ue_tables && Object.keys(lp.dac_ue_tables).length > 0);
+      const liveIsNewer = isLivePageNewer(lp, existing, rawMatch);
 
       if (liveIsNewer && html) {
         return {
@@ -207,35 +226,72 @@ export async function fetchAllProjects() {
     const live = await wpFetchJson('/wp-json/wp/v2/project?per_page=100&_embed=1');
     if (Array.isArray(live) && live.length > 0) {
       const bySlug = new Map(fallback.map((p) => [p.slug, p]));
-      return live.map((lp) => {
-        const fb = bySlug.get(lp.slug) || {};
-        const doc =
-          typeof globalThis.DOMParser !== 'undefined' && lp.content?.rendered
-            ? new globalThis.DOMParser().parseFromString(lp.content.rendered, 'text/html')
-            : null;
-        const imgs = doc
-          ? [...doc.querySelectorAll('img')].map((img) => toMirroredAssetUrl(img.getAttribute('src') || '')).filter(Boolean)
-          : fb.images || [];
-        const liveParas = doc
-          ? [...doc.querySelectorAll('p, .elementor-widget-text-editor')].map((n) => n.textContent.trim()).filter(Boolean)
-          : [];
-        const cleanTitle = decodeHtmlEntities((lp.title?.rendered || fb.title || '').replace(/<[^>]+>/g, '').trim());
-        const hasMeaningfulLive = liveParas.some(
-          (p) => p.length > 32 && p.toLowerCase() !== cleanTitle.toLowerCase()
-        );
-        const paras = hasMeaningfulLive ? liveParas : fb.paragraphs || liveParas;
-        const mediaImg = lp._embedded?.['wp:featuredmedia']?.[0]?.source_url || fb.featuredImage || imgs[0] || '';
-        return {
-          ...fb,
-          id: lp.id,
-          slug: lp.slug,
-          title: cleanTitle,
-          date: lp.date || fb.date,
-          paragraphs: paras.length ? paras : fb.paragraphs || [],
-          images: imgs.length ? imgs : fb.images || [],
-          featuredImage: toMirroredAssetUrl(mediaImg),
-        };
-      });
+      const items = await Promise.all(
+        live.map(async (lp) => {
+          const fb = bySlug.get(lp.slug) || {};
+          const htmlSource = lp.dac_project_meta?.rendered_html || lp.content?.rendered || '';
+          const doc =
+            typeof globalThis.DOMParser !== 'undefined' && htmlSource
+              ? new globalThis.DOMParser().parseFromString(htmlSource, 'text/html')
+              : null;
+          const htmlImgs = doc
+            ? [...doc.querySelectorAll('img')]
+                .map((img) => img.getAttribute('src') || '')
+                .filter(Boolean)
+            : [];
+          const bridgeImgs = Array.isArray(lp.dac_project_meta?.attachments)
+            ? lp.dac_project_meta.attachments
+            : [];
+          let attachedImgs = [...new Set([...htmlImgs, ...bridgeImgs])];
+
+          // When a brand-new project is published in WP without the bridge plugin active yet,
+          // read attached WP Media Library images via parent query so nothing appears blank.
+          if (!attachedImgs.length && !fb.images?.length) {
+            try {
+              const media = await wpFetchJson(`/wp-json/wp/v2/media?parent=${lp.id}&per_page=12&_fields=source_url`, 3500);
+              if (Array.isArray(media)) {
+                attachedImgs = media.map((m) => m.source_url).filter(Boolean);
+              }
+            } catch {
+              // Optional media lookup
+            }
+          }
+
+          const acfValues =
+            lp.dac_project_meta?.acf && typeof lp.dac_project_meta.acf === 'object'
+              ? Object.values(lp.dac_project_meta.acf).filter((v) => typeof v === 'string' && v.trim())
+              : [];
+          const liveParas = doc
+            ? [...doc.querySelectorAll('p, .elementor-widget-text-editor')]
+                .map((n) => n.textContent.replace(/\s+/g, ' ').trim())
+                .filter(Boolean)
+            : [];
+          const cleanTitle = decodeHtmlEntities((lp.title?.rendered || fb.title || '').replace(/<[^>]+>/g, '').trim());
+          const combinedLiveParas = [...new Set([...liveParas, ...acfValues])];
+          const hasMeaningfulLive = combinedLiveParas.some(
+            (p) => p.length > 32 && p.toLowerCase() !== cleanTitle.toLowerCase()
+          );
+          const paras = hasMeaningfulLive ? combinedLiveParas : fb.paragraphs || combinedLiveParas;
+          const mediaImg =
+            lp._embedded?.['wp:featuredmedia']?.[0]?.source_url ||
+            lp.dac_project_meta?.featured_url ||
+            attachedImgs[0] ||
+            fb.featuredImage ||
+            '';
+          const rawImages = attachedImgs.length ? attachedImgs : fb.images || (mediaImg ? [mediaImg] : []);
+          return {
+            ...fb,
+            id: lp.id,
+            slug: lp.slug,
+            title: cleanTitle,
+            date: lp.date || fb.date,
+            paragraphs: paras.length ? paras : fb.paragraphs || [],
+            images: rawImages.map(toMirroredAssetUrl),
+            featuredImage: toMirroredAssetUrl(mediaImg),
+          };
+        })
+      );
+      return items;
     }
   } catch {
     // Verified projects fallback
@@ -328,4 +384,15 @@ export async function fetchBlogBySlug(slug) {
     // Handled cleanly in BlogDetailPage
   }
   return null;
+}
+
+/**
+ * Submit a consultation inquiry to the WordPress REST endpoint (`dac/v1/contact`).
+ */
+export async function submitContactInquiry(payload) {
+  return wpRequestJson('/wp-json/dac/v1/contact', {
+    method: 'POST',
+    body: payload,
+    timeoutMs: 9000,
+  });
 }

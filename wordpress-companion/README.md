@@ -24,12 +24,11 @@ Follow these exact steps to move WordPress to a subdomain **without losing or al
    *(Replace `cms.dacdubai.com` with your chosen subdomain.)*
 5. Enable Free SSL for the subdomain and log in at **`https://cms.dacdubai.com/wp-admin/`** to verify all your Pages, Projects, Posts, and Media Library appear intact.
 
-### Step 3: Activate the Headless Bridge Plugin on WordPress Subdomain
-1. Upload **`dac-headless-bridge.php`** to:
-   `/wp-content/plugins/dac-headless-bridge/dac-headless-bridge.php` inside the subdomain's WordPress directory.
-2. Open **`https://cms.dacdubai.com/wp-admin/plugins.php`** and activate **DAC Dubai Headless WordPress Bridge**.
-   - Sends proper CORS headers (`Access-Control-Allow-Origin` + `Vary: Origin` + `OPTIONS` preflight) so `https://dacdubai.com` can read live REST API data cleanly.
-   - Exposes `dac_ue_tables`, `dac_project_meta`, `dac_elementor_css`, and `/wp-json/dac/v1/site-data`.
+### Step 3: Activate the Headless Bridge Plugin on WordPress Subdomain (or Current WP)
+1. In WordPress Admin (**Plugins → Add New → Upload Plugin**), upload **`dac-headless-bridge.zip`** from this folder (or copy `dac-headless-bridge.php` manually to `/wp-content/plugins/dac-headless-bridge/dac-headless-bridge.php`) and click **Activate Plugin**.
+   - Sends proper CORS headers (`Access-Control-Allow-Origin` + `Vary: Origin` + `OPTIONS` preflight) so React on `https://dacdubai.com` (or Vercel preview URLs) reads live REST API data cleanly.
+   - Exposes `dac_ue_tables`, `dac_project_meta` (including Elementor single-project HTML & attached images), `dac_elementor_css`, and `/wp-json/dac/v1/site-data`.
+   - Captures Contact Us submissions (`POST /wp-json/dac/v1/contact`) directly into **WP Admin → Lead Inquiries** and notifies `sales@dacdubai.com`.
 
 ### Step 4: Deploy React Build (`dist/`) to `https://dacdubai.com/`
 1. Run `npm run build` in this project (already generates `dist/.htaccess` for Apache/LiteSpeed SPA routing).

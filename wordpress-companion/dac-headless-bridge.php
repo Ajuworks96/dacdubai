@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: DAC Dubai Headless WordPress Bridge
- * Description: Exposes Elementor page CSS, Unlimited Elements tables, Project CPT metadata/galleries, navigation, and CORS headers for the DAC Dubai React.js frontend.
- * Version: 1.0.0
+ * Description: Connects WordPress Admin (Pages, Projects, Blogs, Unlimited Elements tables, Media, Navigation, and Contact Inquiries) to the DAC Dubai React.js frontend with CORS enabled.
+ * Version: 1.1.0
  * Author: DAC Dubai
  */
 
@@ -29,6 +29,22 @@ add_action('init', function () {
             exit;
         }
     }
+
+    // Store React Contact Us form submissions directly inside WP Admin -> Lead Inquiries
+    register_post_type('dac_inquiry', [
+        'labels' => [
+            'name'          => 'Lead Inquiries',
+            'singular_name' => 'Lead Inquiry',
+            'menu_name'     => 'Lead Inquiries',
+        ],
+        'public'              => false,
+        'show_ui'             => true,
+        'show_in_menu'        => true,
+        'menu_icon'           => 'dashicons-email-alt',
+        'supports'            => ['title', 'editor', 'custom-fields'],
+        'capability_type'     => 'post',
+        'map_meta_cap'        => true,
+    ]);
 }, 1);
 
 add_action('rest_api_init', function () {
@@ -50,7 +66,7 @@ add_action('rest_api_init', function () {
 }, 15);
 
 /**
- * Register REST fields on `page` and `project` so React gets Elementor CSS + ACF/meta automatically.
+ * Register REST fields and headless endpoints for React frontend.
  */
 add_action('rest_api_init', function () {
     register_rest_field(['page', 'post', 'project'], 'dac_elementor_css', [
@@ -97,10 +113,21 @@ add_action('rest_api_init', function () {
             if (class_exists('\Elementor\Plugin')) {
                 $rendered = \Elementor\Plugin::instance()->frontend->get_builder_content_for_display($id);
             }
+            $attached = get_attached_media('image', $id);
+            $attachments = [];
+            if (is_array($attached)) {
+                foreach ($attached as $media_post) {
+                    $src = wp_get_attachment_image_url($media_post->ID, 'large');
+                    if ($src) {
+                        $attachments[] = $src;
+                    }
+                }
+            }
             return [
                 'acf'           => $acf ?: new stdClass(),
                 'meta'          => $meta,
                 'featured_url'  => $featured_url ?: '',
+                'attachments'   => $attachments,
                 'rendered_html' => $rendered,
             ];
         },
@@ -119,16 +146,79 @@ add_action('rest_api_init', function () {
                 $footer_html = \Elementor\Plugin::instance()->frontend->get_builder_content_for_display(1386);
             }
             return rest_ensure_response([
-                'name'        => get_bloginfo('name'),
-                'description' => get_bloginfo('description'),
-                'url'         => home_url('/'),
-                'header_html' => $header_html,
-                'footer_html' => $footer_html,
-                'css'         => [
+                'bridge_active' => true,
+                'version'       => '1.1.0',
+                'name'          => get_bloginfo('name'),
+                'description'   => get_bloginfo('description'),
+                'url'           => home_url('/'),
+                'header_html'   => $header_html,
+                'footer_html'   => $footer_html,
+                'css'           => [
                     'kit'    => $upload['baseurl'] . '/elementor/css/post-5.css',
                     'header' => $upload['baseurl'] . '/elementor/css/post-1355.css',
                     'footer' => $upload['baseurl'] . '/elementor/css/post-1386.css',
                 ],
+            ]);
+        },
+    ]);
+
+    register_rest_route('dac/v1', '/contact', [
+        'methods'             => 'POST',
+        'permission_callback' => '__return_true',
+        'callback'            => function ($request) {
+            $params = $request->get_json_params();
+            if (!is_array($params)) {
+                $params = $request->get_params();
+            }
+
+            $name    = sanitize_text_field($params['name'] ?? '');
+            $phone   = sanitize_text_field($params['phone'] ?? '');
+            $email   = sanitize_email($params['email'] ?? '');
+            $service = sanitize_text_field($params['service'] ?? 'General LED Display Inquiry');
+            $message = sanitize_textarea_field($params['message'] ?? '');
+
+            if ($name === '' || $email === '' || !is_email($email)) {
+                return new WP_Error('invalid_inquiry', 'Please enter a valid name and email address.', ['status' => 400]);
+            }
+
+            $body = sprintf(
+                "Name: %s\nPhone / WhatsApp: %s\nEmail: %s\nService: %s\n\nMessage:\n%s\n",
+                $name,
+                $phone,
+                $email,
+                $service,
+                $message
+            );
+
+            $post_id = wp_insert_post([
+                'post_type'    => 'dac_inquiry',
+                'post_status'  => 'publish',
+                'post_title'   => sprintf('%s — %s', $name, $service),
+                'post_content' => $body,
+                'meta_input'   => [
+                    '_dac_name'    => $name,
+                    '_dac_phone'   => $phone,
+                    '_dac_email'   => $email,
+                    '_dac_service' => $service,
+                ],
+            ]);
+
+            if (is_wp_error($post_id)) {
+                return new WP_Error('save_failed', 'Unable to save inquiry in WordPress.', ['status' => 500]);
+            }
+
+            $recipients = array_unique(array_filter(['sales@dacdubai.com', get_option('admin_email')]));
+            wp_mail(
+                $recipients,
+                sprintf('[DAC Dubai Website] New Inquiry from %s (%s)', $name, $service),
+                $body,
+                ['Reply-To: ' . $name . ' <' . $email . '>']
+            );
+
+            return rest_ensure_response([
+                'ok'      => true,
+                'id'      => $post_id,
+                'message' => 'Inquiry saved to WordPress successfully.',
             ]);
         },
     ]);

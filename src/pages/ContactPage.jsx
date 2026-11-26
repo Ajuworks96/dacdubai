@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { fetchPageBySlug } from '../services/wpApi';
+import { fetchPageBySlug, submitContactInquiry } from '../services/wpApi';
 
 const GLOBAL_OFFICES = [
   {
@@ -82,6 +82,8 @@ function SocialPills({ email }) {
 export default function ContactPage() {
   const [wpPage, setWpPage] = useState(null);
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitMode, setSubmitMode] = useState('wordpress');
   const [formState, setFormState] = useState({
     name: '',
     email: '',
@@ -104,12 +106,28 @@ export default function ContactPage() {
   const heroTitle =
     wpPage?.sections?.[0]?.blocks.find((b) => b.type === 'heading')?.text ||
     "Contact DAC LED Advertising: Connect with Dubai's Premier LED Experts";
+  const heroLead =
+    wpPage?.sections?.[0]?.blocks.find((b) => b.type === 'richText' && b.text && !/lorem\s+ipsum/i.test(b.text))?.text ||
+    'Ready to transform your brand\u2019s visibility with cutting-edge LED advertising? Our expert team in Dubai is here to bring your vision to life with innovative solutions tailored to your unique needs.';
   const wpBranches = wpPage?.sections?.[2]?.blocks.find((b) => b.type === 'featureGrid')?.items;
   const uaeBranches = wpBranches?.length ? wpBranches : FALLBACK_UAE_BRANCHES;
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setSubmitted(true);
+    setSubmitting(true);
+    try {
+      const res = await submitContactInquiry(formState);
+      if (res?.ok) {
+        setSubmitMode('wordpress');
+      } else {
+        setSubmitMode('handoff');
+      }
+    } catch {
+      setSubmitMode('handoff');
+    } finally {
+      setSubmitting(false);
+      setSubmitted(true);
+    }
   };
 
   return (
@@ -126,9 +144,7 @@ export default function ContactPage() {
             <span>Contact Us</span>
           </div>
           <h1>{heroTitle}</h1>
-          <p className="page-hero-lead">
-            Ready to transform your brand’s visibility with cutting-edge LED advertising? Our expert team in Dubai is here to bring your vision to life with innovative solutions tailored to your unique needs.
-          </p>
+          <p className="page-hero-lead">{heroLead}</p>
           <div className="dac-btn-group">
             <a href="#inquiry-form" className="dac-btn dac-btn-white">
               Request Consultation
@@ -249,7 +265,9 @@ export default function ContactPage() {
                   </div>
                   <h3>Thank You, {formState.name || 'Friend'}!</h3>
                   <p style={{ marginBottom: '20px' }}>
-                    Your request has been prepared. Connect immediately with our Dubai team on WhatsApp or call +971 5666 28833.
+                    {submitMode === 'wordpress'
+                      ? 'Your consultation request has been received and logged in our Dubai office system. Need an immediate response? Reach us directly on WhatsApp or +971 5666 28833.'
+                      : 'Your request details are ready. Click below to send directly via WhatsApp or email sales@dacdubai.com (+971 5666 28833).'}
                   </p>
                   <div className="dac-btn-group" style={{ justifyContent: 'center' }}>
                     <a
@@ -333,8 +351,13 @@ export default function ContactPage() {
                       />
                     </div>
                   </div>
-                  <button type="submit" className="dac-btn dac-btn-primary" style={{ marginTop: '18px', width: '100%' }}>
-                    Submit Consultation Request
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="dac-btn dac-btn-primary"
+                    style={{ marginTop: '18px', width: '100%' }}
+                  >
+                    {submitting ? 'Sending Inquiry…' : 'Submit Consultation Request'}
                   </button>
                 </form>
               )}

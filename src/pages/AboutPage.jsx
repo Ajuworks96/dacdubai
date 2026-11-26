@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BROCHURE_URL } from '../data/navigation';
 import { fetchPageBySlug } from '../services/wpApi';
+import { handleWpImageError, toMirroredAssetUrl } from '../utils/wpUrl';
 import SectionRenderer from '../components/sections/SectionRenderer';
 
 export default function AboutPage() {
@@ -25,13 +26,26 @@ export default function AboutPage() {
   const isoImg =
     isoSection?.blocks.find((b) => b.type === 'image')?.src ||
     '/wp-content/uploads/2026/03/ISO-9001-2015_page-0001-725x1024.jpg';
+  const isoHeadings = (isoSection?.blocks || []).filter((b) => b.type === 'heading').map((b) => b.text);
+  const isoBadge = isoHeadings[0] || 'ASSURANCE';
+  const isoHeading = isoHeadings[1] || 'WE PROVIDE BEST QUALITY';
+  const isoDesc =
+    isoSection?.blocks.find((b) => b.type === 'richText' && b.text && !/lorem\s+ipsum/i.test(b.text))?.text ||
+    'Every DAC Dubai installation follows ISO 9001:2015 quality assurance workflows\u2014spanning structural CAD validation, brightness calibration, weatherproof verification, and preventative maintenance across the UAE.';
 
-  const pillars = [
+  const defaultPillars = [
     { icon: 'fas fa-hand-pointer', title: 'Interactive LED Display' },
     { icon: 'fas fa-bullhorn', title: 'LED Digital Signage' },
     { icon: 'fas fa-tv', title: 'LED Display' },
     { icon: 'fas fa-border-all', title: 'LED Video Wall' },
   ];
+  const wpPillars = isoSection?.blocks.find((b) => b.type === 'featureGrid')?.items;
+  const pillars = wpPillars?.length
+    ? wpPillars.map((item, i) => ({
+        icon: defaultPillars[i]?.icon || 'fas fa-check-circle',
+        title: item.title || defaultPillars[i]?.title || 'LED Display',
+      }))
+    : defaultPillars;
 
   return (
     <>
@@ -42,16 +56,20 @@ export default function AboutPage() {
           <div className="dac-split">
             <div style={{ display: 'flex', justifyContent: 'center' }}>
               <div className="dac-media-frame" style={{ maxWidth: '380px' }}>
-                <img src={isoImg} alt="ISO 9001:2015 Certified Quality Assurance" loading="eager" decoding="async" />
+                <img
+                  src={toMirroredAssetUrl(isoImg)}
+                  alt="ISO 9001:2015 Certified Quality Assurance"
+                  loading="eager"
+                  decoding="async"
+                  onError={(e) => handleWpImageError(e, isoImg)}
+                />
               </div>
             </div>
 
             <div className="dac-split-col">
-              <span className="dac-badge">ASSURANCE</span>
-              <h2 className="dac-section-heading">WE PROVIDE BEST QUALITY</h2>
-              <p>
-                Every DAC Dubai installation follows ISO 9001:2015 quality assurance workflows—spanning structural CAD validation, brightness calibration, weatherproof verification, and preventative maintenance across the UAE.
-              </p>
+              <span className="dac-badge">{isoBadge}</span>
+              <h2 className="dac-section-heading">{isoHeading}</h2>
+              <p>{isoDesc}</p>
 
               <div className="dac-grid-2">
                 {pillars.map((p) => (

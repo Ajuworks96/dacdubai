@@ -4,10 +4,24 @@ import { Autoplay, Navigation, Pagination } from 'swiper/modules';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { BROCHURE_URL } from '../data/navigation';
 import { fetchAllProjects, fetchPageBySlug } from '../services/wpApi';
+import { handleWpImageError, toMirroredAssetUrl } from '../utils/wpUrl';
 import FlipCardGrid from '../components/sections/FlipCardGrid';
 import FaqAccordion from '../components/sections/FaqAccordion';
 import ClientLogoCarousel from '../components/sections/ClientLogoCarousel';
 import ProjectCard from '../components/ProjectCard';
+
+function pickCleanWpText(section, idx = 0, fallback = '') {
+  const candidates = (section?.blocks || [])
+    .filter((b) => b.type === 'richText' && b.text && !/lorem\s+ipsum/i.test(b.text))
+    .map((b) => b.text.replace(/^["'\u201c]+|["'\u201d]+$/g, '').trim())
+    .filter((t) => t.length > 20 && !/^visionary\s+owners$/i.test(t));
+  return candidates[idx] || fallback;
+}
+
+function pickSectionHeading(section, idx = 0, fallback = '') {
+  const headings = (section?.blocks || []).filter((b) => b.type === 'heading' && b.text);
+  return headings[idx]?.text?.trim() || fallback;
+}
 
 const SERVICE_OVERVIEW_CARDS = [
   {
@@ -270,11 +284,23 @@ export default function HomePage() {
   // Dynamically read live WordPress Home sections if edited in WordPress, falling back seamlessly
   const sections = homeData?.sections || [];
   const heroSec = sections[0];
+  const heroBadgeText =
+    heroSec?.blocks.find((b) => b.type === 'richText' && b.text && b.text.length < 60)?.text ||
+    'Both Indoor & Outdoor Displays';
   const heroTitle =
     heroSec?.blocks.find((b) => b.type === 'heading')?.text ||
     'Trusted Indoor & Outdoor LED Screen Supplier in Dubai';
 
+  const transSec = sections[1];
+  const transTitle = pickSectionHeading(transSec, 0, 'Transforming Spaces Into Digital Experiences');
+  const transBody = pickCleanWpText(
+    transSec,
+    0,
+    'Need an LED screen that grabs attention and starts conversations? DAC brings you Dubai\u2019s finest LED screens, from outdoor billboards to indoor displays, along with expert installation and unbeatable service.'
+  );
+
   const whyUsSection = sections.find((s) => s.blocks.some((b) => b.type === 'flipGrid'));
+  const whyUsTitle = pickSectionHeading(whyUsSection, 0, 'Why Us');
   const wpWhyUsItems =
     whyUsSection?.blocks?.filter((b) => b.type === 'flipGrid').flatMap((b) => b.items) || [];
   const whyUsItems =
@@ -289,8 +315,16 @@ export default function HomePage() {
           { frontTitle: 'DEDICATED SUPPORT TEAM', frontImg: '/wp-content/uploads/2025/10/Gemini_Generated_Image_fr5m89fr5m89fr5m-1.webp', backTitle: 'DEDICATED SUPPORT TEAM', backDesc: '24/7 preventative maintenance, spare module backup, and on-site engineering support.' },
         ];
 
+  const techSec = sections[3];
+  const techTitle = pickSectionHeading(techSec, 0, 'Building with the Best Technology');
+  const techQuote = pickCleanWpText(
+    techSec,
+    0,
+    'Define success on your own terms \u2014 with tools, strategy, and innovation tailored for the digital age.'
+  );
+
   const wpFaqBlock = sections.find((s) => s.blocks.some((b) => b.type === 'faq'))?.blocks.find((b) => b.type === 'faq');
-  const faqItems = DEFAULT_HOME_FAQS.map((def, idx) => {
+  const faqBase = DEFAULT_HOME_FAQS.map((def, idx) => {
     const wpItem = wpFaqBlock?.items?.[idx];
     if (!wpItem) return def;
     return {
@@ -298,11 +332,31 @@ export default function HomePage() {
       answers: wpItem.answers?.length ? wpItem.answers : def.answers,
     };
   });
+  const extraFaqs = (wpFaqBlock?.items || []).slice(DEFAULT_HOME_FAQS.length);
+  const faqItems = [...faqBase, ...extraFaqs];
 
   const wpLogosBlock = sections.find((s) => s.blocks.some((b) => b.type === 'logoCarousel'))?.blocks.find((b) => b.type === 'logoCarousel');
   const clientLogos = wpLogosBlock?.images?.length
     ? wpLogosBlock.images
     : DEFAULT_CLIENT_LOGOS.map((src, i) => ({ src, alt: `DAC Client Partner ${i + 1}` }));
+
+  const attentionSec = sections[6];
+  const attentionTitle = pickSectionHeading(attentionSec, 0, 'Our LED screen that grabs attention and mind of viewer');
+  const attentionBody = pickCleanWpText(
+    attentionSec,
+    0,
+    'Engineered for maximum daytime clarity and smooth high-refresh motion, DAC digital signage and LED billboards turn storefronts, highways, and venues into unmissable brand landmarks across the UAE.'
+  );
+  const attentionImgRaw = attentionSec?.blocks.find((b) => b.type === 'image')?.src || '/wp-content/uploads/2025/10/viewer.png';
+
+  const growthSec = sections[7];
+  const growthTitle = pickSectionHeading(growthSec, 0, 'Fueling Your Digital Experience \u2014 They captivate, communicate, and convert');
+  const growthSubTitle = pickSectionHeading(growthSec, 1, 'Crafting Seamless Screen for your Digital Growth');
+  const growthBody = pickCleanWpText(
+    growthSec,
+    0,
+    'From major international exhibitions like Dubai Expo 2020 to flagship retail deployments, our custom engineering delivers reliable visual impact at scale.'
+  );
 
   return (
     <>
@@ -312,7 +366,7 @@ export default function HomePage() {
           <div className="home-hero-grid">
             <div className="home-hero-badge">
               <img src="/wp-content/uploads/2025/10/Frame-22.png" alt="1000+ Events Covered" />
-              <span className="home-hero-badge-pill">Both Indoor &amp; Outdoor Displays</span>
+              <span className="home-hero-badge-pill">{heroBadgeText}</span>
             </div>
 
             <h1 className="home-hero-title">{heroTitle}</h1>
@@ -368,10 +422,8 @@ export default function HomePage() {
             </div>
 
             <div className="home-blue-copy">
-              <h2>Transforming Spaces Into Digital Experiences</h2>
-              <p>
-                Need an LED screen that grabs attention and starts conversations? DAC brings you Dubai’s finest LED screens, from outdoor billboards to indoor displays, along with expert installation and unbeatable service.
-              </p>
+              <h2>{transTitle}</h2>
+              <p>{transBody}</p>
               <Link to="/about-us/" className="dac-btn dac-btn-white">
                 Learn More About Us
               </Link>
@@ -398,7 +450,7 @@ export default function HomePage() {
       {/* 3. WHY US (6 FLIP CARDS IN CLEAN 3x2 GRID) */}
       <section className="dac-section">
         <div className="dac-container">
-          <h2 className="dac-section-heading is-centered">Why Us</h2>
+          <h2 className="dac-section-heading is-centered">{whyUsTitle}</h2>
           <FlipCardGrid items={whyUsItems} />
         </div>
       </section>
@@ -414,10 +466,10 @@ export default function HomePage() {
                 className="home-tech-icon"
                 loading="eager" decoding="async"
               />
-              <h2 className="dac-section-heading">Building with the Best Technology</h2>
+              <h2 className="dac-section-heading">{techTitle}</h2>
               <div className="home-tech-quote-box">
                 <p className="home-tech-quote">
-                  &ldquo;Define success on your own terms — with tools, strategy, and innovation tailored for the digital age.&rdquo;
+                  &ldquo;{techQuote}&rdquo;
                 </p>
                 <div className="home-tech-sig">
                   <img
@@ -545,17 +597,17 @@ export default function HomePage() {
             <div className="attention-grid">
               <div className="attention-media">
                 <img
-                  src="/wp-content/uploads/2025/10/viewer.png"
+                  src={toMirroredAssetUrl(attentionImgRaw)}
                   alt="High-Visibility Outdoor LED Screen in Dubai"
-                  loading="eager" decoding="async"
+                  loading="eager"
+                  decoding="async"
+                  onError={(e) => handleWpImageError(e, attentionImgRaw)}
                 />
               </div>
 
               <div className="attention-copy">
-                <h2>Our LED screen that grabs attention and mind of viewer</h2>
-                <p>
-                  Engineered for maximum daytime clarity and smooth high-refresh motion, DAC digital signage and LED billboards turn storefronts, highways, and venues into unmissable brand landmarks across the UAE.
-                </p>
+                <h2>{attentionTitle}</h2>
+                <p>{attentionBody}</p>
                 <div className="dac-btn-group">
                   <Link to="/contact-us/" className="dac-btn dac-btn-white">
                     Get a Quote
@@ -576,7 +628,7 @@ export default function HomePage() {
           <div className="growth-banner-top">
             <img src="/wp-content/uploads/2025/10/new-1024x236.png" alt="DAC Digital Display Solutions" loading="eager" decoding="async" />
             <div className="growth-banner-copy">
-              <h2>Fueling Your Digital Experience — They captivate, communicate, and convert</h2>
+              <h2>{growthTitle}</h2>
             </div>
             <Link to="/projects/" className="dac-btn dac-btn-primary">
               Learn More
@@ -584,10 +636,8 @@ export default function HomePage() {
           </div>
 
           <div className="growth-subhead">
-            <h3>Crafting Seamless Screen for your Digital Growth</h3>
-            <p>
-              From major international exhibitions like Dubai Expo 2020 to flagship retail deployments, our custom engineering delivers reliable visual impact at scale.
-            </p>
+            <h3>{growthSubTitle}</h3>
+            <p>{growthBody}</p>
           </div>
 
           <div className="expo-grid">
