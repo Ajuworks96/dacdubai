@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { fetchPageBySlug } from '../services/wpApi';
+import { applyPageSeo } from '../utils/seo';
 import SectionRenderer from '../components/sections/SectionRenderer';
 
 export default function ServiceDetailPage({ slugOverride = '' }) {
@@ -25,11 +26,22 @@ export default function ServiceDetailPage({ slugOverride = '' }) {
 
   useEffect(() => {
     if (page?.title) {
-      document.title = `${page.title} – DAC Dubai`;
+      const firstRich = page.sections?.flatMap((s) => s.blocks || []).find((b) => b.type === 'richText' && b.text)?.text || '';
+      const heroBg = page.sections?.[0]?.bgImg || '';
+      applyPageSeo({
+        title: page.seo?.title || `${page.title} – DAC Dubai`,
+        description: page.seo?.description || firstRich,
+        canonicalPath: slug ? `/${slug}/` : '/',
+        image: page.seo?.ogImage || heroBg,
+        noindex: page.seo?.noindex,
+      });
     } else if (!loading) {
-      document.title = 'Page Not Found – DAC Dubai';
+      applyPageSeo({
+        title: 'Page Not Found – DAC Dubai',
+        noindex: true,
+      });
     }
-  }, [page, loading]);
+  }, [page, loading, slug]);
 
   if (loading) {
     return (

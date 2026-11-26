@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchPageBySlug, submitContactInquiry } from '../services/wpApi';
+import { applyPageSeo } from '../utils/seo';
 
 const GLOBAL_OFFICES = [
   {
@@ -93,7 +94,17 @@ export default function ContactPage() {
   });
 
   useEffect(() => {
-    document.title = 'Contact Us – DAC Dubai | Connect with Dubai LED Experts';
+    applyPageSeo({
+      title: wpPage?.seo?.title || 'Contact Us – DAC Dubai | Connect with Dubai LED Experts',
+      description:
+        wpPage?.seo?.description ||
+        'Contact DAC LED Advertising in Dubai, Abu Hail, UAE, Qatar, Oman & Saudi Arabia for LED screen quotes, site surveys, and digital signage support.',
+      canonicalPath: '/contact-us/',
+      image: wpPage?.seo?.ogImage || '/wp-content/uploads/2026/02/mK8mASroNbtE7c4lnz-pd-1.png',
+    });
+  }, [wpPage]);
+
+  useEffect(() => {
     let mounted = true;
     fetchPageBySlug('contact-us').then((res) => {
       if (mounted && res) setWpPage(res);

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchBlogsState } from '../services/wpApi';
+import { applyPageSeo } from '../utils/seo';
 import { handleWpImageError, toMirroredAssetUrl } from '../utils/wpUrl';
 
 export default function BlogListPage() {
@@ -17,7 +18,13 @@ export default function BlogListPage() {
   }, []);
 
   useEffect(() => {
-    document.title = 'Journal & Insights – DAC Dubai | LED Screens & Digital Signage';
+    applyPageSeo({
+      title: 'Journal & Insights – DAC Dubai | LED Screens & Digital Signage',
+      description:
+        'Expert insights on indoor and outdoor LED screens, COB/GOB technology, retail video walls, and digital signage engineering in Dubai & UAE.',
+      canonicalPath: '/blog/',
+      image: '/wp-content/uploads/2026/02/5IpxpYJeZIEqRAaYop9m8.png',
+    });
     document.body.className = 'dac-page-blog';
     loadPosts();
   }, [loadPosts]);

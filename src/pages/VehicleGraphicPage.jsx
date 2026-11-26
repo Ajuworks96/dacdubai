@@ -1,9 +1,16 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { applyPageSeo } from '../utils/seo';
 
 export default function VehicleGraphicPage() {
   useEffect(() => {
-    document.title = 'DAC | Our Services | Vehicle Graphic Service';
+    applyPageSeo({
+      title: 'Vehicle Graphic Service in Dubai | DAC Dubai',
+      description:
+        'Turn your fleet into moving billboards across Dubai and the UAE with custom vehicle graphics and vinyl wrapping by DAC Dubai.',
+      canonicalPath: '/services/vehicle-graphic-service.html',
+      image: '/services/images/vehicle-graphics-service.jpg',
+    });
     document.body.className = 'dac-page-vehicle';
   }, []);
 

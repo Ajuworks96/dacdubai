@@ -5,7 +5,7 @@
       "destination": "https://dacdubai.com/wp-json/:path*"
     },
     {
-      "source": "/((?!assets/|wp-content/|services/images/|wp-config\\.json|favicon).*)",
+      "source": "/((?!assets/|wp-content/|services/images/|wp-config\\.json|robots\\.txt|sitemap\\.xml|favicon).*)",
       "destination": "/index.html"
     }
   ]

@@ -52,6 +52,28 @@ async function wpFetchJson(endpoint, timeoutMs = 6000) {
   return wpRequestJson(endpoint, { method: 'GET', timeoutMs });
 }
 
+function extractWpSeo(lp, { title = '', description = '', image = '' } = {}) {
+  const ds = lp?.dac_seo || {};
+  const yh = lp?.yoast_head_json || {};
+  const rawExcerpt = decodeHtmlEntities(
+    (lp?.excerpt?.rendered || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
+  );
+  const ogImg =
+    ds.og_image ||
+    yh.og_image?.[0]?.url ||
+    lp?._embedded?.['wp:featuredmedia']?.[0]?.source_url ||
+    image ||
+    '';
+
+  return {
+    title: ds.title || yh.title || title || '',
+    description: ds.description || yh.description || yh.og_description || rawExcerpt || description || '',
+    ogImage: ogImg,
+    canonical: ds.canonical || yh.canonical || '',
+    noindex: Boolean(ds.noindex || yh.robots?.index === 'noindex'),
+  };
+}
+
 function isLivePageNewer(lp, existing, rawMatch) {
   if (!existing) return true;
   if (lp?.dac_ue_tables && Object.keys(lp.dac_ue_tables).length > 0) return true;
@@ -134,18 +156,22 @@ export async function fetchAllPages() {
         const liveIsNewer = isLivePageNewer(lp, existing, rawMatch);
 
         if (liveIsNewer && html) {
+          const cleanTitle = decodeHtmlEntities(lp.title?.rendered || existing?.title || lp.slug);
           merged.set(lp.slug, {
             id: lp.id,
             slug: lp.slug,
-            title: decodeHtmlEntities(lp.title?.rendered || existing?.title || lp.slug),
+            title: cleanTitle,
+            seo: extractWpSeo(lp, { title: cleanTitle }),
             sections: parseWpHtmlToSections(html, {
               slug: lp.slug,
               bgMap: buildBgMapFromStructured(existing),
               tablesByKey,
               liveUeTables: lp.dac_ue_tables || {},
-              pageTitle: lp.title?.rendered || existing?.title || lp.slug,
+              pageTitle: cleanTitle,
             }),
           });
+        } else if (existing) {
+          existing.seo = extractWpSeo(lp, { title: existing.title });
         }
       }
       return [...merged.values()];
@@ -209,7 +235,14 @@ export async function fetchPageBySlug(slug) {
           id: lp.id,
           slug: lp.slug,
           title: cleanTitle,
+          seo: extractWpSeo(lp, { title: cleanTitle }),
           sections: parsedSections,
+        };
+      }
+      if (existing) {
+        return {
+          ...existing,
+          seo: extractWpSeo(lp, { title: existing.title }),
         };
       }
     }
@@ -311,6 +344,11 @@ export async function fetchAllProjects() {
             id: lp.id,
             slug: lp.slug,
             title: cleanTitle,
+            seo: extractWpSeo(lp, {
+              title: `${cleanTitle} – Projects – DAC Dubai`,
+              description: paras[0] || '',
+              image: mediaImg,
+            }),
             date: lp.date || fb.date,
             paragraphs: paras.length ? paras : fb.paragraphs || [],
             images: rawImages.map(toMirroredAssetUrl),
@@ -360,18 +398,29 @@ function normalizeWpPost(lp) {
     }
   }
 
+  const excerptText =
+    rawExcerpt || decodeHtmlEntities(rawContent.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()).slice(0, 180);
+  const seo = extractWpSeo(lp, {
+    title: rawTitle || lp.slug,
+    description: excerptText,
+    image: mediaUrl,
+  });
+
   return {
     id: lp.id,
     slug: lp.slug,
     title: rawTitle || lp.slug,
-    seoTitle: rawTitle,
+    seoTitle: seo.title || rawTitle,
+    seoDescription: seo.description || excerptText,
+    seoImage: seo.ogImage || mediaUrl,
+    seoNoindex: seo.noindex,
     date: lp.date || '',
     formattedDate,
     author: lp._embedded?.author?.[0]?.name || 'DAC Editorial Team',
     readingMinutes,
     categories,
     tags: [...new Set([...wpCategories, ...wpTags])],
-    excerpt: rawExcerpt || decodeHtmlEntities(rawContent.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()).slice(0, 180),
+    excerpt: excerptText,
     featuredImage: mediaUrl,
     contentHtml: rawContent,
   };

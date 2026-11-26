@@ -4,6 +4,7 @@ import { Autoplay, Navigation, Pagination } from 'swiper/modules';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { BROCHURE_URL } from '../data/navigation';
 import { fetchAllProjects, fetchPageBySlug } from '../services/wpApi';
+import { applyPageSeo } from '../utils/seo';
 import { handleWpImageError, toMirroredAssetUrl } from '../utils/wpUrl';
 import FlipCardGrid from '../components/sections/FlipCardGrid';
 import FaqAccordion from '../components/sections/FaqAccordion';
@@ -268,7 +269,17 @@ export default function HomePage() {
   const [projects, setProjects] = useState([]);
 
   useEffect(() => {
-    document.title = 'DAC Dubai - Trusted Indoor & Outdoor LED Screen Supplier in Dubai';
+    applyPageSeo({
+      title: homeData?.seo?.title || 'DAC Dubai - Trusted Indoor & Outdoor LED Screen Supplier in Dubai',
+      description:
+        homeData?.seo?.description ||
+        'Trusted indoor & outdoor LED screen supplier in Dubai & UAE. Fine pixel pitch COB video walls, transparent displays, outdoor digital billboards, rental screens, and signage.',
+      canonicalPath: '/',
+      image: homeData?.seo?.ogImage || '/wp-content/uploads/2025/10/ledscreen.png',
+    });
+  }, [homeData]);
+
+  useEffect(() => {
     let mounted = true;
     fetchPageBySlug('home').then((page) => {
       if (mounted && page) setHomeData(page);

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BROCHURE_URL, MEGA_MENU_CATEGORIES } from '../data/navigation';
 import { fetchPageBySlug } from '../services/wpApi';
+import { applyPageSeo } from '../utils/seo';
 import PhotoGallery from '../components/sections/PhotoGallery';
 
 const SERVICE_CAT_MEDIA = {
@@ -17,7 +18,17 @@ export default function ServicesPage() {
   const [page, setPage] = useState(null);
 
   useEffect(() => {
-    document.title = 'Services – DAC Dubai | LED Screens, Signage, Rental & Printing';
+    applyPageSeo({
+      title: page?.seo?.title || 'Services – DAC Dubai | LED Screens, Signage, Rental & Printing',
+      description:
+        page?.seo?.description ||
+        'Complete LED display screens, LCD video walls, architectural 2D/3D signage, rental screens, exhibition stands, and large-format printing across Dubai & UAE.',
+      canonicalPath: '/services/',
+      image: page?.seo?.ogImage || '/wp-content/uploads/2026/02/5IpxpYJeZIEqRAaYop9m8.png',
+    });
+  }, [page]);
+
+  useEffect(() => {
     let mounted = true;
     fetchPageBySlug('services').then((res) => {
       if (mounted && res) setPage(res);

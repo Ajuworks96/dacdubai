@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { fetchAllProjects, fetchProjectBySlug } from '../services/wpApi';
+import { applyPageSeo } from '../utils/seo';
 import { handleWpImageError, toCssBgFallback, toMirroredAssetUrl } from '../utils/wpUrl';
 import { decodeHtmlEntities } from '../utils/wpContentParser';
 import Lightbox from '../components/Lightbox';
@@ -29,7 +30,13 @@ export default function ProjectDetailPage() {
 
   useEffect(() => {
     if (project?.title) {
-      document.title = `${project.title} – Projects – DAC Dubai`;
+      applyPageSeo({
+        title: project.seo?.title || `${decodeHtmlEntities(project.title)} – Projects – DAC Dubai`,
+        description: project.seo?.description || project.paragraphs?.[0] || '',
+        canonicalPath: `/project/${project.slug}/`,
+        image: project.seo?.ogImage || project.featuredImage,
+        noindex: project.seo?.noindex,
+      });
     }
   }, [project]);
 

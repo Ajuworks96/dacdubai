@@ -69,6 +69,68 @@ add_action('rest_api_init', function () {
  * Register REST fields and headless endpoints for React frontend.
  */
 add_action('rest_api_init', function () {
+    register_rest_field(['page', 'post', 'project'], 'dac_seo', [
+        'get_callback' => function ($object) {
+            $id = (int) $object['id'];
+            $title =
+                get_post_meta($id, '_yoast_wpseo_title', true) ?:
+                get_post_meta($id, 'rank_math_title', true) ?:
+                get_post_meta($id, '_aioseo_title', true) ?:
+                get_the_title($id);
+            $desc =
+                get_post_meta($id, '_yoast_wpseo_metadesc', true) ?:
+                get_post_meta($id, 'rank_math_description', true) ?:
+                get_post_meta($id, '_aioseo_description', true) ?:
+                wp_strip_all_tags(get_the_excerpt($id));
+            $og_img =
+                get_post_meta($id, '_yoast_wpseo_opengraph-image', true) ?:
+                get_post_meta($id, 'rank_math_facebook_image', true) ?:
+                get_the_post_thumbnail_url($id, 'large') ?:
+                '';
+            $canonical =
+                get_post_meta($id, '_yoast_wpseo_canonical', true) ?:
+                get_post_meta($id, 'rank_math_canonical_url', true) ?:
+                '';
+            $yoast_noindex = get_post_meta($id, '_yoast_wpseo_meta-robots-noindex', true);
+            $rm_robots = get_post_meta($id, 'rank_math_robots', true);
+            $noindex = ($yoast_noindex === '1') || (is_array($rm_robots) && in_array('noindex', $rm_robots, true));
+
+            return [
+                'title'       => html_entity_decode(wp_strip_all_tags((string) $title), ENT_QUOTES, 'UTF-8'),
+                'description' => html_entity_decode(wp_strip_all_tags((string) $desc), ENT_QUOTES, 'UTF-8'),
+                'og_image'    => (string) $og_img,
+                'canonical'   => (string) $canonical,
+                'noindex'     => (bool) $noindex,
+            ];
+        },
+        'schema' => null,
+    ]);
+
+    register_rest_route('dac/v1', '/sitemap', [
+        'methods'             => 'GET',
+        'permission_callback' => '__return_true',
+        'callback'            => function () {
+            $items = [];
+            foreach (['page', 'project', 'post'] as $pt) {
+                $posts = get_posts([
+                    'post_type'      => $pt,
+                    'post_status'    => 'publish',
+                    'posts_per_page' => 200,
+                ]);
+                foreach ($posts as $p) {
+                    $prefix = $pt === 'project' ? '/project/' : ($pt === 'post' ? '/blogs/' : '/');
+                    $items[] = [
+                        'type'     => $pt,
+                        'slug'     => $p->post_name,
+                        'path'     => $p->post_name === 'home' ? '/' : $prefix . $p->post_name . '/',
+                        'modified' => get_post_modified_time('c', true, $p),
+                    ];
+                }
+            }
+            return rest_ensure_response($items);
+        },
+    ]);
+
     register_rest_field(['page', 'post', 'project'], 'dac_elementor_css', [
         'get_callback' => function ($object) {
             $id = (int) $object['id'];

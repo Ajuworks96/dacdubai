@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BROCHURE_URL } from '../data/navigation';
 import { fetchPageBySlug } from '../services/wpApi';
+import { applyPageSeo } from '../utils/seo';
 import { handleWpImageError, toMirroredAssetUrl } from '../utils/wpUrl';
 import SectionRenderer from '../components/sections/SectionRenderer';
 
@@ -9,7 +10,17 @@ export default function AboutPage() {
   const [page, setPage] = useState(null);
 
   useEffect(() => {
-    document.title = 'About Us – DAC Dubai | Digital Advertising Company';
+    applyPageSeo({
+      title: page?.seo?.title || 'About Us – DAC Dubai | Digital Advertising Company',
+      description:
+        page?.seo?.description ||
+        'Learn about DAC LED Advertising Dubai — ISO 9001:2015 certified supplier of LED screens, LCD walls, digital signage, and exhibition branding across the UAE & GCC.',
+      canonicalPath: '/about-us/',
+      image: page?.seo?.ogImage || '/wp-content/uploads/2025/10/About-Us-Section-Image.png',
+    });
+  }, [page]);
+
+  useEffect(() => {
     let mounted = true;
     fetchPageBySlug('about-us').then((res) => {
       if (mounted && res) setPage(res);

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { fetchAllBlogs, fetchBlogBySlug } from '../services/wpApi';
+import { applyPageSeo } from '../utils/seo';
 import { attachWpImageFallbacks, handleWpImageError, prepareWpHtml, toCssBgFallback, toMirroredAssetUrl } from '../utils/wpUrl';
 
 export default function BlogDetailPage() {
@@ -37,7 +38,23 @@ export default function BlogDetailPage() {
 
   useEffect(() => {
     if (post?.title) {
-      document.title = `${post.seoTitle || post.title} | DAC Dubai Journal`;
+      applyPageSeo({
+        title: `${post.seoTitle || post.title} | DAC Dubai Journal`,
+        description: post.seoDescription || post.excerpt || '',
+        canonicalPath: `/blogs/${post.slug}/`,
+        image: post.seoImage || post.featuredImage,
+        type: 'article',
+        noindex: post.seoNoindex,
+        schema: {
+          '@context': 'https://schema.org',
+          '@type': 'Article',
+          headline: post.seoTitle || post.title,
+          description: post.seoDescription || post.excerpt || '',
+          datePublished: post.date || undefined,
+          author: { '@type': 'Organization', name: post.author || 'DAC Editorial Team' },
+          publisher: { '@type': 'Organization', name: 'DAC LED Advertising Dubai' },
+        },
+      });
       document.body.className = 'dac-page-blog-detail';
     }
     if (post?.contentHtml && proseRef.current) {
