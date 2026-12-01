@@ -1,6 +1,7 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { applyPageSeo } from './utils/seo';
+import { initScrollReveal } from './utils/scrollAnimations';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import FloatingActions from './components/FloatingActions';
@@ -56,44 +57,53 @@ function ScrollToTop() {
 }
 
 export default function App() {
+  const { pathname } = useLocation();
+  const stageRef = useRef(null);
+
+  useEffect(() => {
+    return initScrollReveal(stageRef.current);
+  }, [pathname]);
+
   return (
     <>
       <ScrollToTop />
       <Navbar />
-      <main id="content">
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/about-us" element={<AboutPage />} />
-          <Route path="/about-us/" element={<AboutPage />} />
-          <Route path="/services" element={<ServicesPage />} />
-          <Route path="/services/" element={<ServicesPage />} />
-          <Route path="/projects" element={<ProjectsPage />} />
-          <Route path="/projects/" element={<ProjectsPage />} />
-          <Route path="/contact-us" element={<ContactPage />} />
-          <Route path="/contact-us/" element={<ContactPage />} />
+      <main id="content" ref={stageRef}>
+        <div key={pathname} className="dac-route-stage">
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/about-us" element={<AboutPage />} />
+            <Route path="/about-us/" element={<AboutPage />} />
+            <Route path="/services" element={<ServicesPage />} />
+            <Route path="/services/" element={<ServicesPage />} />
+            <Route path="/projects" element={<ProjectsPage />} />
+            <Route path="/projects/" element={<ProjectsPage />} />
+            <Route path="/contact-us" element={<ContactPage />} />
+            <Route path="/contact-us/" element={<ContactPage />} />
 
-          <Route path="/blog" element={<BlogListPage />} />
-          <Route path="/blog/" element={<BlogListPage />} />
-          <Route path="/blog.html" element={<BlogListPage />} />
-          <Route path="/blogs" element={<BlogListPage />} />
-          <Route path="/blogs/" element={<BlogListPage />} />
-          <Route path="/blogs/:slug" element={<BlogDetailPage />} />
-          <Route path="/blog/:slug" element={<BlogDetailPage />} />
+            <Route path="/blog" element={<BlogListPage />} />
+            <Route path="/blog/" element={<BlogListPage />} />
+            <Route path="/blog.html" element={<BlogListPage />} />
+            <Route path="/blogs" element={<BlogListPage />} />
+            <Route path="/blogs/" element={<BlogListPage />} />
+            <Route path="/blogs/:slug" element={<BlogDetailPage />} />
+            <Route path="/blog/:slug" element={<BlogDetailPage />} />
 
-          <Route path="/project/:slug" element={<ProjectDetailPage />} />
-          <Route path="/project/:slug/" element={<ProjectDetailPage />} />
+            <Route path="/project/:slug" element={<ProjectDetailPage />} />
+            <Route path="/project/:slug/" element={<ProjectDetailPage />} />
 
-          <Route path="/services/vehicle-graphic-service.html" element={<VehicleGraphicPage />} />
-          <Route path="/vehicle-graphic-service" element={<VehicleGraphicPage />} />
+            <Route path="/services/vehicle-graphic-service.html" element={<VehicleGraphicPage />} />
+            <Route path="/vehicle-graphic-service" element={<VehicleGraphicPage />} />
 
-          {LEGACY_REDIRECTS.map(([from, to]) => (
-            <Route key={from} path={from} element={<Navigate to={to} replace />} />
-          ))}
+            {LEGACY_REDIRECTS.map(([from, to]) => (
+              <Route key={from} path={from} element={<Navigate to={to} replace />} />
+            ))}
 
-          <Route path="/:slug" element={<ServiceDetailPage />} />
-          <Route path="/:slug/" element={<ServiceDetailPage />} />
-          <Route path="*" element={<ServiceDetailPage />} />
-        </Routes>
+            <Route path="/:slug" element={<ServiceDetailPage />} />
+            <Route path="/:slug/" element={<ServiceDetailPage />} />
+            <Route path="*" element={<ServiceDetailPage />} />
+          </Routes>
+        </div>
       </main>
       <Footer />
       <FloatingActions />

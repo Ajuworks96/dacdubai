@@ -26,11 +26,15 @@ export default function FaqAccordion({ items = [] }) {
                 <i className={isOpen ? 'fas fa-minus' : 'fas fa-plus'} />
               </span>
             </button>
-            {isOpen && answers.length > 0 ? (
-              <div className="dac-faq-panel">
-                {answers.map((ans, aIdx) => (
-                  <p key={aIdx}>{ans}</p>
-                ))}
+            {answers.length > 0 ? (
+              <div className="dac-faq-collapse" aria-hidden={!isOpen}>
+                <div className="dac-faq-collapse-inner">
+                  <div className="dac-faq-panel">
+                    {answers.map((ans, aIdx) => (
+                      <p key={aIdx}>{ans}</p>
+                    ))}
+                  </div>
+                </div>
               </div>
             ) : null}
           </div>

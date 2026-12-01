@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { decodeHtmlEntities } from '../utils/wpContentParser';
-import { handleWpImageError, toMirroredAssetUrl } from '../utils/wpUrl';
+import { handleWpImageError } from '../utils/wpUrl';
 
 function pickProjectSummary(project) {
   const title = decodeHtmlEntities(project?.title || '').trim();
@@ -36,7 +36,7 @@ function pickProjectBadge(project) {
 export default function ProjectCard({ project }) {
   if (!project) return null;
   const title = decodeHtmlEntities(project.title);
-  const imgSrc = project.featuredImage ? toMirroredAssetUrl(project.featuredImage) : '';
+  const imgSrc = project.featuredImage || '';
   const summary = pickProjectSummary(project);
   const badge = pickProjectBadge(project);
 

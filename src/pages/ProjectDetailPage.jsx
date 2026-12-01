@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { fetchAllProjects, fetchProjectBySlug } from '../services/wpApi';
 import { applyPageSeo } from '../utils/seo';
-import { handleWpImageError, toCssBgFallback, toMirroredAssetUrl } from '../utils/wpUrl';
+import { handleWpImageError, toCssBgFallback } from '../utils/wpUrl';
 import { decodeHtmlEntities } from '../utils/wpContentParser';
 import Lightbox from '../components/Lightbox';
 import ProjectCard from '../components/ProjectCard';
@@ -64,7 +64,7 @@ export default function ProjectDetailPage() {
   }
 
   const galleryImgs = (project.images || []).map((src, idx) => ({
-    src: toMirroredAssetUrl(src),
+    src,
     rawSrc: src,
     alt: `${project.title} ${idx + 1}`,
   }));

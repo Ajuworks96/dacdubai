@@ -58,7 +58,9 @@
   --dac-shadow-md: 0 12px 32px rgba(15, 23, 42, 0.10);
   --dac-shadow-lg: 0 20px 44px rgba(5, 49, 160, 0.14);
   --dac-font: 'Gilroy', 'DM Sans', 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
-  --dac-transition: 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  --dac-transition: 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  --dac-ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --dac-ease-soft: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 *,
@@ -69,7 +71,7 @@
 
 html {
   scroll-behavior: smooth;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 body {
@@ -79,7 +81,7 @@ body {
   line-height: 1.65;
   color: var(--dac-text);
   background: var(--dac-white);
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -131,6 +133,8 @@ ul, ol {
 }
 
 .dac-btn {
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -147,8 +151,26 @@ ul, ol {
   transition: transform var(--dac-transition), background-color var(--dac-transition), color var(--dac-transition), box-shadow var(--dac-transition), border-color var(--dac-transition);
 }
 
+.dac-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, rgba(255, 255, 255, 0) 20%, rgba(255, 255, 255, 0.22) 50%, rgba(255, 255, 255, 0) 80%);
+  transform: translateX(-120%);
+  transition: transform 0.65s var(--dac-ease-soft);
+  pointer-events: none;
+}
+
+.dac-btn:hover::after {
+  transform: translateX(120%);
+}
+
 .dac-btn:hover {
   transform: translateY(-2px);
+}
+
+.dac-btn:active {
+  transform: translateY(0) scale(0.985);
 }
 
 .dac-btn-primary {
@@ -1603,7 +1625,7 @@ ul, ol {
   width: 100%;
   height: 100%;
   transform-style: preserve-3d;
-  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.68s var(--dac-ease-spring);
 }
 
 .dac-flip-card:hover .dac-flip-inner,
@@ -1783,20 +1805,37 @@ ul, ol {
   justify-content: center;
   font-size: 15px;
   flex-shrink: 0;
-  transition: background-color 0.2s ease;
+  transition: background-color 0.25s ease, transform 0.3s var(--dac-ease-spring);
 }
 
 .dac-faq-item.is-open .dac-faq-toggle {
   background: var(--dac-blue);
+  transform: rotate(180deg);
+}
+
+.dac-faq-collapse {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition: grid-template-rows 0.34s var(--dac-ease-spring), opacity 0.26s ease;
+}
+
+.dac-faq-collapse[aria-hidden="true"] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+
+.dac-faq-collapse-inner {
+  overflow: hidden;
+  min-height: 0;
 }
 
 .dac-faq-panel {
-  padding: 0 22px 18px;
+  padding: 14px 22px 18px;
   color: var(--dac-text);
   font-size: 15px;
   line-height: 1.65;
   border-top: 1px solid #F1F5F9;
-  padding-top: 14px;
 }
 
 /* Diamond Process Steps */
@@ -3040,7 +3079,7 @@ ul, ol {
 }
 
 .dac-float-btn:hover {
-  transform: translateY(-2px);
+  transform: translateY(-3px) scale(1.06);
 }
 
 .dac-float-top {
@@ -3050,9 +3089,20 @@ ul, ol {
 }
 
 .dac-float-whatsapp {
+  position: relative;
   background: var(--dac-green);
   color: var(--dac-white);
   font-size: 24px;
+}
+
+.dac-float-whatsapp::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 2px solid rgba(48, 166, 16, 0.45);
+  animation: dacPulseRing 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  pointer-events: none;
 }
 
 .dac-float-whatsapp:hover {
@@ -3113,7 +3163,7 @@ ul, ol {
   cursor: pointer;
 }
 
-/* Animations */
+/* Animations & Global Premium Motion System */
 @keyframes fadeIn {
   from { opacity: 0; }
   to { opacity: 1; }
@@ -3124,19 +3174,146 @@ ul, ol {
   to { transform: translateX(0); }
 }
 
-.dac-animate-up {
-  animation: dacFadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
 @keyframes dacFadeUp {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(18px);
   }
   to {
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+@keyframes dacHeroCascade {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes dacRouteEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes dacPulseRing {
+  0% {
+    transform: scale(1);
+    opacity: 0.72;
+  }
+  70%, 100% {
+    transform: scale(1.38);
+    opacity: 0;
+  }
+}
+
+.dac-route-stage {
+  animation: dacRouteEnter 0.4s var(--dac-ease-soft) both;
+}
+
+.dac-animate-up {
+  animation: dacFadeUp 0.52s var(--dac-ease-soft) both;
+}
+
+/* Staggered Hero Entrances Across Home & Every Subpage */
+.home-hero .home-hero-badge,
+.home-hero .home-hero-title,
+.home-hero .dac-btn-group,
+.home-hero .home-hero-stats,
+.page-hero .dac-breadcrumb,
+.page-hero h1,
+.page-hero .page-hero-lead,
+.page-hero .dac-blog-hero-meta,
+.page-hero .dac-btn-group {
+  animation: dacHeroCascade 0.65s var(--dac-ease-soft) both;
+}
+
+.home-hero .home-hero-badge,
+.page-hero .dac-breadcrumb { animation-delay: 40ms; }
+.home-hero .home-hero-title,
+.page-hero h1 { animation-delay: 110ms; }
+.home-hero .dac-btn-group,
+.page-hero .page-hero-lead,
+.page-hero .dac-blog-hero-meta { animation-delay: 185ms; }
+.home-hero .home-hero-stats,
+.page-hero .dac-btn-group { animation-delay: 255ms; }
+
+/* Scroll-Triggered Section & Card Reveal System (all routes) */
+.dac-reveal.is-pending-reveal {
+  opacity: 0;
+  transform: translateY(22px) scale(0.988);
+  will-change: opacity, transform;
+}
+
+.dac-reveal.is-revealed {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition:
+    opacity 0.62s var(--dac-ease-soft) var(--dac-reveal-delay, 0ms),
+    transform 0.62s var(--dac-ease-soft) var(--dac-reveal-delay, 0ms);
+}
+
+/* Tactile Card & Image Micro-Interactions */
+.dac-feature-card,
+.dac-image-box,
+.dac-counter-card,
+.dac-diamond-step,
+.home-showcase-card,
+.attention-media,
+.expo-card,
+.contact-office-col {
+  transition:
+    transform 0.38s var(--dac-ease-spring),
+    box-shadow 0.38s var(--dac-ease-spring),
+    border-color 0.28s ease;
+}
+
+.dac-feature-card:hover,
+.dac-image-box:hover,
+.dac-counter-card:hover,
+.dac-diamond-step:hover,
+.contact-office-col:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--dac-shadow-md);
+}
+
+.home-showcase-card:hover,
+.attention-media:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--dac-shadow-lg);
+}
+
+.home-showcase-card img,
+.attention-media img,
+.service-overview-thumb img {
+  transition: transform 0.65s var(--dac-ease-soft);
+}
+
+.home-showcase-card:hover img,
+.attention-media:hover img,
+.service-overview-card:hover .service-overview-thumb img {
+  transform: scale(1.045);
+}
+
+.home-stat-pill {
+  transition: transform 0.3s var(--dac-ease-spring), box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.home-stat-pill:hover {
+  transform: translateY(-3px);
+  border-color: rgba(5, 49, 160, 0.28);
+  box-shadow: 0 10px 24px rgba(5, 49, 160, 0.10);
 }
 
 /* ==========================================================================
@@ -3299,8 +3476,17 @@ ul, ol {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+  .dac-reveal.is-pending-reveal {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }

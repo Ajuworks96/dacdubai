@@ -339,6 +339,7 @@ export async function fetchAllProjects() {
             fb.featuredImage ||
             '';
           const rawImages = attachedImgs.length ? attachedImgs : fb.images || (mediaImg ? [mediaImg] : []);
+          const resolveImg = (u) => (fb.slug ? toMirroredAssetUrl(u) : u);
           return {
             ...fb,
             id: lp.id,
@@ -351,8 +352,8 @@ export async function fetchAllProjects() {
             }),
             date: lp.date || fb.date,
             paragraphs: paras.length ? paras : fb.paragraphs || [],
-            images: rawImages.map(toMirroredAssetUrl),
-            featuredImage: toMirroredAssetUrl(mediaImg),
+            images: rawImages.map(resolveImg),
+            featuredImage: resolveImg(mediaImg),
           };
         })
       );
