@@ -1,20 +1,46 @@
+# ---- DAC security hardening ----
+<IfModule mod_headers.c>
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://dacdubai.com https://*.dacdubai.com; frame-src 'self' https://maps.google.com https://www.google.com https://www.youtube.com https://www.youtube-nocookie.com; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests"
+  Header always unset X-Powered-By
+  Header unset X-Powered-By
+</IfModule>
+
+<Files xmlrpc.php>
+  Require all denied
+</Files>
+
+<FilesMatch "^(readme\.html|license\.txt|wp-config-sample\.php)$">
+  Require all denied
+</FilesMatch>
+
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
 
-  # Do not rewrite existing files or directories
+  # Block author enumeration & plugin readme version disclosure
+  RewriteCond %{QUERY_STRING} (^|&)author=[0-9]+ [NC]
+  RewriteRule ^ - [F,L]
+  RewriteRule ^wp-content/plugins/[^/]+/readme\.txt$ - [F,NC,L]
+
+  # Do not rewrite existing files or directories (including /.well-known/security.txt)
   RewriteCond %{REQUEST_FILENAME} -f [OR]
   RewriteCond %{REQUEST_FILENAME} -d
   RewriteRule ^ - [L]
 
-  # Do not mask missing static assets or WP endpoints with index.html
-  RewriteCond %{REQUEST_URI} ^/(wp-json|wp-content|wp-includes|assets|services/images)/ [NC,OR]
+  # Do not mask missing static assets, .well-known, or WP endpoints with index.html
+  RewriteCond %{REQUEST_URI} ^/(wp-json|wp-content|wp-includes|assets|services/images|\.well-known)/ [NC,OR]
   RewriteCond %{REQUEST_URI} \.(png|jpe?g|webp|avif|gif|svg|ico|css|js|json|map|woff2?|ttf|eot|pdf|mp4|zip|xml|txt)$ [NC]
   RewriteRule ^ - [R=404,L]
 
   # Route all frontend paths cleanly to React SPA
   RewriteRule ^ index.html [L]
 </IfModule>
+# ---- end DAC hardening ----
 
 # Always fetch fresh runtime WordPress backend configuration and app shell
 <FilesMatch "^(index\.html|wp-config\.json)$">

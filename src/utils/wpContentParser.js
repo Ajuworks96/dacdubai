@@ -139,7 +139,7 @@ function isExternalHref(href) {
 
 function sanitizeRichHtml(container) {
   const clone = container.cloneNode(true);
-  clone.querySelectorAll('style, script, noscript, svg.e-font-icon-svg').forEach((el) => el.remove());
+  clone.querySelectorAll('style, script, noscript, iframe, object, embed, applet, form, base, meta, svg.e-font-icon-svg').forEach((el) => el.remove());
   clone.querySelectorAll('*').forEach((el) => {
     const cls = el.getAttribute('class') || '';
     if (cls) {
@@ -152,7 +152,12 @@ function sanitizeRichHtml(container) {
     }
     el.removeAttribute('style');
     for (const attr of [...el.attributes]) {
-      if (attr.name.startsWith('data-') && attr.name !== 'data-src') {
+      const name = attr.name.toLowerCase();
+      if (name.startsWith('on') || name === 'srcdoc') {
+        el.removeAttribute(attr.name);
+      } else if (attr.name.startsWith('data-') && attr.name !== 'data-src') {
+        el.removeAttribute(attr.name);
+      } else if (['href', 'src', 'xlink:href'].includes(name) && /^\s*(?:javascript|vbscript|data\s*:\s*text\/html):/i.test(attr.value || '')) {
         el.removeAttribute(attr.name);
       }
     }

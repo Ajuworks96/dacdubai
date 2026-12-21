@@ -97,7 +97,7 @@ export default function AboutPage() {
                 <Link to="/contact-us/" className="dac-btn dac-btn-primary">
                   Request Consultation
                 </Link>
-                <a href={BROCHURE_URL} target="_blank" rel="noreferrer" className="dac-btn dac-btn-outline">
+                <a href={BROCHURE_URL} target="_blank" rel="noopener noreferrer" className="dac-btn dac-btn-outline">
                   Download Company Brochure
                 </a>
               </div>

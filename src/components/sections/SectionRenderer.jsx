@@ -247,7 +247,7 @@ function renderBlock(block, idx, { isDark, projects }) {
               key={i}
               href={soc.href}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="dac-btn dac-btn-outline dac-btn-sm"
             >
               {soc.name}

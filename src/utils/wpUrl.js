@@ -148,6 +148,57 @@ export function normalizeInternalPath(href) {
   return pathname;
 }
 
+const DANGEROUS_URL_SCHEME_RE = /^\s*(?:javascript|vbscript|data\s*:\s*text\/html):/i;
+const ALLOWED_IFRAME_HOSTS = ['maps.google.com', 'www.google.com', 'www.youtube.com', 'www.youtube-nocookie.com', 'player.vimeo.com'];
+
+/**
+ * Strip dangerous script/event vectors from WordPress HTML fragments before DOM insertion.
+ */
+export function sanitizeHtmlFragment(rawHtml) {
+  if (!rawHtml || typeof rawHtml !== 'string') return '';
+
+  if (typeof globalThis.DOMParser !== 'undefined') {
+    const parser = new globalThis.DOMParser();
+    const doc = parser.parseFromString(`<body>${rawHtml}</body>`, 'text/html');
+    doc.querySelectorAll('script, style, object, embed, applet, base, meta, form, link[rel="stylesheet"], link[type="text/css"]').forEach((el) => {
+      el.remove();
+    });
+    doc.querySelectorAll('iframe').forEach((iframe) => {
+      const src = iframe.getAttribute('src') || '';
+      try {
+        const parsed = new URL(src, 'https://dacdubai.com');
+        if (!['https:', 'http:'].includes(parsed.protocol) || !ALLOWED_IFRAME_HOSTS.includes(parsed.hostname)) {
+          iframe.remove();
+        }
+      } catch {
+        iframe.remove();
+      }
+    });
+    doc.querySelectorAll('*').forEach((el) => {
+      for (const attr of [...el.attributes]) {
+        const name = attr.name.toLowerCase();
+        const val = attr.value || '';
+        if (name.startsWith('on') || name === 'srcdoc') {
+          el.removeAttribute(attr.name);
+        } else if (['href', 'src', 'xlink:href', 'action', 'formaction'].includes(name) && DANGEROUS_URL_SCHEME_RE.test(val)) {
+          el.removeAttribute(attr.name);
+        }
+      }
+      if (el.tagName === 'A' && el.getAttribute('target') === '_blank') {
+        el.setAttribute('rel', 'noopener noreferrer');
+      }
+    });
+    return doc.body.innerHTML;
+  }
+
+  return rawHtml
+    .replace(/<script[\s\S]*?<\/script>/gi, '')
+    .replace(/<style[\s\S]*?<\/style>/gi, '')
+    .replace(/<(?:object|embed|applet|base|meta|form)[^>]*>(?:[\s\S]*?<\/(?:object|embed|applet|form)>)?/gi, '')
+    .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+    .replace(/(href|src)\s*=\s*(['"])\s*(?:javascript|vbscript):[\s\S]*?\2/gi, '$1=$2#$2');
+}
+
 export function prepareWpHtml(rawHtml, { isHeader = false } = {}) {
   if (!rawHtml) return '';
   let html = rawHtml;
@@ -172,5 +223,5 @@ export function prepareWpHtml(rawHtml, { isHeader = false } = {}) {
     );
   }
 
-  return html;
+  return sanitizeHtmlFragment(html);
 }

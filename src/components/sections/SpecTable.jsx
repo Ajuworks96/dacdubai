@@ -44,7 +44,7 @@ export default function SpecTable({ headers = [], rows = [] }) {
                         <a
                           href={btnHref}
                           target="_blank"
-                          rel="noreferrer"
+                          rel="noopener noreferrer"
                           className="dac-btn dac-btn-primary dac-btn-sm"
                           style={{ marginTop: '8px' }}
                         >

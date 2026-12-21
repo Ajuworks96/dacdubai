@@ -69,7 +69,7 @@ function SocialPills({ email }) {
           key={s.label}
           href={s.label === 'Email' && email ? `mailto:${email.split(',')[0].trim()}` : s.href}
           target={s.label === 'Email' ? undefined : '_blank'}
-          rel={s.label === 'Email' ? undefined : 'noreferrer'}
+          rel={s.label === 'Email' ? undefined : 'noopener noreferrer'}
           aria-label={s.label}
           className="contact-social-btn"
         >
@@ -286,7 +286,7 @@ export default function ContactPage() {
                         `Hello DAC Dubai, I am ${formState.name}. Interested in ${formState.service}: ${formState.message}`
                       )}`}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                       className="dac-btn dac-btn-primary"
                     >
                       Send via WhatsApp

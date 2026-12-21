@@ -177,7 +177,7 @@ export default function BlogDetailPage() {
             <a
               href={`https://api.whatsapp.com/send?text=${encodeURIComponent(`${post.title} — ${shareUrl}`)}`}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               aria-label="Share on WhatsApp"
               className="contact-social-btn"
             >
@@ -186,7 +186,7 @@ export default function BlogDetailPage() {
             <a
               href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               aria-label="Share on LinkedIn"
               className="contact-social-btn"
             >

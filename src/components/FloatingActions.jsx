@@ -25,7 +25,7 @@ export default function FloatingActions() {
       <a
         href="https://api.whatsapp.com/send?phone=971566628833&text=Hello,%20I%20would%20like%20to%20make%20an%20enquiry."
         target="_blank"
-        rel="noreferrer"
+        rel="noopener noreferrer"
         className="dac-float-btn dac-float-whatsapp"
         aria-label="Chat on WhatsApp"
       >

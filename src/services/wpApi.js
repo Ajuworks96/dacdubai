@@ -201,12 +201,12 @@ export async function fetchPageBySlug(slug) {
         const cleanTitle = decodeHtmlEntities(lp.title?.rendered || existing?.title || cleanSlug);
         let parsedSections = html
           ? parseWpHtmlToSections(html, {
-              slug: lp.slug,
-              bgMap: buildBgMapFromStructured(existing),
-              tablesByKey,
-              liveUeTables: lp.dac_ue_tables || {},
-              pageTitle: cleanTitle,
-            })
+            slug: lp.slug,
+            bgMap: buildBgMapFromStructured(existing),
+            tablesByKey,
+            liveUeTables: lp.dac_ue_tables || {},
+            pageTitle: cleanTitle,
+          })
           : [];
 
         // Auto-add DAC Hero banner when a page is created with WordPress Block Editor / Classic Editor
@@ -296,8 +296,8 @@ export async function fetchAllProjects() {
               : null;
           const htmlImgs = doc
             ? [...doc.querySelectorAll('img')]
-                .map((img) => img.getAttribute('src') || '')
-                .filter(Boolean)
+              .map((img) => img.getAttribute('src') || '')
+              .filter(Boolean)
             : [];
           const bridgeImgs = Array.isArray(lp.dac_project_meta?.attachments)
             ? lp.dac_project_meta.attachments
@@ -323,8 +323,8 @@ export async function fetchAllProjects() {
               : [];
           const liveParas = doc
             ? [...doc.querySelectorAll('p, .elementor-widget-text-editor')]
-                .map((n) => n.textContent.replace(/\s+/g, ' ').trim())
-                .filter(Boolean)
+              .map((n) => n.textContent.replace(/\s+/g, ' ').trim())
+              .filter(Boolean)
             : [];
           const cleanTitle = decodeHtmlEntities((lp.title?.rendered || fb.title || '').replace(/<[^>]+>/g, '').trim());
           const combinedLiveParas = [...new Set([...liveParas, ...acfValues])];

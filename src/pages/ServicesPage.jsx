@@ -63,7 +63,7 @@ export default function ServicesPage() {
             <Link to="/contact-us/" className="dac-btn dac-btn-white">
               Request a Quote
             </Link>
-            <a href={BROCHURE_URL} target="_blank" rel="noreferrer" className="dac-btn dac-btn-outline-light">
+            <a href={BROCHURE_URL} target="_blank" rel="noopener noreferrer" className="dac-btn dac-btn-outline-light">
               Download Catalogue
             </a>
           </div>
@@ -117,7 +117,7 @@ export default function ServicesPage() {
               </p>
             </div>
             <div className="dac-btn-group" style={{ justifyContent: 'flex-end' }}>
-              <a href={BROCHURE_URL} target="_blank" rel="noreferrer" className="dac-btn dac-btn-white">
+              <a href={BROCHURE_URL} target="_blank" rel="noopener noreferrer" className="dac-btn dac-btn-white">
                 Download Catalogue
               </a>
               <Link to="/contact-us/" className="dac-btn dac-btn-outline-light">

@@ -386,7 +386,7 @@ export default function HomePage() {
               <Link to="/contact-us/" className="dac-btn dac-btn-primary">
                 Get a Quote
               </Link>
-              <a href={BROCHURE_URL} target="_blank" rel="noreferrer" className="dac-btn dac-btn-dark">
+              <a href={BROCHURE_URL} target="_blank" rel="noopener noreferrer" className="dac-btn dac-btn-dark">
                 Download Brochure
               </a>
             </div>
@@ -495,7 +495,7 @@ export default function HomePage() {
                 <Link to="/projects/" className="dac-btn dac-btn-primary">
                   View All Projects
                 </Link>
-                <a href={BROCHURE_URL} target="_blank" rel="noreferrer" className="dac-btn dac-btn-outline">
+                <a href={BROCHURE_URL} target="_blank" rel="noopener noreferrer" className="dac-btn dac-btn-outline">
                   Download Brochure
                 </a>
               </div>
@@ -623,7 +623,7 @@ export default function HomePage() {
                   <Link to="/contact-us/" className="dac-btn dac-btn-white">
                     Get a Quote
                   </Link>
-                  <a href={BROCHURE_URL} target="_blank" rel="noreferrer" className="dac-btn dac-btn-outline-light">
+                  <a href={BROCHURE_URL} target="_blank" rel="noopener noreferrer" className="dac-btn dac-btn-outline-light">
                     Download Brochure
                   </a>
                 </div>

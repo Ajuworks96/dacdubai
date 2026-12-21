@@ -1,14 +1,43 @@
 <?php
 /**
  * Plugin Name: DAC Dubai Headless WordPress Bridge
- * Description: Connects WordPress Admin (Pages, Projects, Blogs, Unlimited Elements tables, Media, Navigation, and Contact Inquiries) to the DAC Dubai React.js frontend with CORS enabled.
- * Version: 1.1.0
+ * Description: Connects WordPress Admin (Pages, Projects, Blogs, Unlimited Elements tables, Media, SEO, and Contact Inquiries) to the DAC Dubai React.js frontend with CORS & audit security hardening.
+ * Version: 1.2.0
  * Author: DAC Dubai
  */
 
 if (!defined('ABSPATH')) {
     exit;
 }
+
+// Baseline WordPress hardening (H1, H2, M4) even when mu-plugin is not installed separately
+remove_action('wp_head', 'wp_generator');
+add_filter('the_generator', '__return_empty_string');
+add_filter('xmlrpc_enabled', '__return_false');
+add_filter('wp_headers', function ($headers) {
+    unset($headers['X-Pingback'], $headers['x-pingback'], $headers['X-Powered-By']);
+    return $headers;
+});
+add_action('send_headers', function () {
+    if (function_exists('header_remove')) {
+        @header_remove('X-Powered-By');
+    }
+});
+add_filter('oembed_response_data', function ($data) {
+    unset($data['author_name'], $data['author_url']);
+    return $data;
+});
+add_action('template_redirect', function () {
+    if (!is_admin() && isset($_GET['author'])) {
+        wp_die('Forbidden', 'Forbidden', ['response' => 403]);
+    }
+});
+add_filter('rest_endpoints', function ($endpoints) {
+    if (!is_user_logged_in()) {
+        unset($endpoints['/wp/v2/users'], $endpoints['/wp/v2/users/(?P<id>[\d]+)']);
+    }
+    return $endpoints;
+});
 
 /**
  * Enable CORS and handle preflight OPTIONS cleanly for headless React frontend requests.
@@ -209,7 +238,7 @@ add_action('rest_api_init', function () {
             }
             return rest_ensure_response([
                 'bridge_active' => true,
-                'version'       => '1.1.0',
+                'version'       => '1.2.0',
                 'name'          => get_bloginfo('name'),
                 'description'   => get_bloginfo('description'),
                 'url'           => home_url('/'),
@@ -232,6 +261,18 @@ add_action('rest_api_init', function () {
             if (!is_array($params)) {
                 $params = $request->get_params();
             }
+
+            // Honeypot field check & basic per-IP transient rate limit (max 5 inquiries / 10 min)
+            if (!empty($params['website']) || !empty($params['company_url'])) {
+                return rest_ensure_response(['ok' => true, 'message' => 'Received.']);
+            }
+            $ip = sanitize_text_field($_SERVER['REMOTE_ADDR'] ?? 'unknown');
+            $rate_key = 'dac_contact_rl_' . md5($ip);
+            $attempts = (int) get_transient($rate_key);
+            if ($attempts >= 5) {
+                return new WP_Error('rate_limited', 'Too many requests. Please wait a few minutes before submitting again.', ['status' => 429]);
+            }
+            set_transient($rate_key, $attempts + 1, 10 * MINUTE_IN_SECONDS);
 
             $name    = sanitize_text_field($params['name'] ?? '');
             $phone   = sanitize_text_field($params['phone'] ?? '');
