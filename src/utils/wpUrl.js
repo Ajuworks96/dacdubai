@@ -1,4 +1,8 @@
-const ENV_WP_URL = (import.meta.env.VITE_WP_BASE_URL || 'https://dacdubai.com').replace(/\/$/, '');
+const ENV_WP_URL = (
+  process.env.NEXT_PUBLIC_WP_BASE_URL ||
+  process.env.VITE_WP_BASE_URL ||
+  'https://dacdubai.com'
+).replace(/\/$/, '');
 
 let runtimeWpBaseUrl = ENV_WP_URL;
 let runtimeUseSameOriginProxy = true;
@@ -46,7 +50,6 @@ function getKnownOrigins() {
 
 export function shouldUseSameOriginProxy() {
   if (typeof window === 'undefined') return false;
-  if (import.meta.env.DEV) return true;
   if (runtimeUseSameOriginProxy) return true;
   return window.location.origin === getWpBaseUrl();
 }
@@ -103,7 +106,7 @@ export function toCssBgFallback(url) {
  * `dangerouslySetInnerHTML` (e.g., WordPress blog body or rich-text sections).
  */
 export function attachWpImageFallbacks(containerEl) {
-  if (!containerEl) return;
+  if (!containerEl || typeof window === 'undefined') return;
   containerEl.querySelectorAll('img').forEach((img) => {
     if (img.dataset.wpListenerAttached) return;
     img.dataset.wpListenerAttached = '1';

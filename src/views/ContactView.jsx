@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { fetchPageBySlug, submitContactInquiry } from '../services/wpApi';
-import { applyPageSeo } from '../utils/seo';
+'use client';
+
+import { useState } from 'react';
+import Link from 'next/link';
+import { submitContactInquiry } from '../services/wpClient';
 
 const GLOBAL_OFFICES = [
   {
@@ -80,8 +81,7 @@ function SocialPills({ email }) {
   );
 }
 
-export default function ContactPage() {
-  const [wpPage, setWpPage] = useState(null);
+export default function ContactView({ wpPage = null }) {
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitMode, setSubmitMode] = useState('wordpress');
@@ -92,27 +92,6 @@ export default function ContactPage() {
     service: 'Indoor LED Screen',
     message: '',
   });
-
-  useEffect(() => {
-    applyPageSeo({
-      title: wpPage?.seo?.title || 'Contact Us – DAC Dubai | Connect with Dubai LED Experts',
-      description:
-        wpPage?.seo?.description ||
-        'Contact DAC LED Advertising in Dubai, Abu Hail, UAE, Qatar, Oman & Saudi Arabia for LED screen quotes, site surveys, and digital signage support.',
-      canonicalPath: '/contact-us/',
-      image: wpPage?.seo?.ogImage || '/wp-content/uploads/2026/02/mK8mASroNbtE7c4lnz-pd-1.png',
-    });
-  }, [wpPage]);
-
-  useEffect(() => {
-    let mounted = true;
-    fetchPageBySlug('contact-us').then((res) => {
-      if (mounted && res) setWpPage(res);
-    });
-    return () => {
-      mounted = false;
-    };
-  }, []);
 
   const heroTitle =
     wpPage?.sections?.[0]?.blocks.find((b) => b.type === 'heading')?.text ||
@@ -143,14 +122,13 @@ export default function ContactPage() {
 
   return (
     <>
-      {/* Hero Banner with dark overlay */}
       <section
         className="page-hero dac-animate-up"
         style={{ backgroundImage: 'url("/wp-content/uploads/2026/02/mK8mASroNbtE7c4lnz-pd-1.png")' }}
       >
         <div className="dac-container page-hero-inner">
           <div className="dac-breadcrumb">
-            <Link to="/">Home</Link>
+            <Link href="/">Home</Link>
             <i className="fas fa-chevron-right" style={{ fontSize: '10px' }} aria-hidden="true" />
             <span>Contact Us</span>
           </div>
@@ -167,7 +145,6 @@ export default function ContactPage() {
         </div>
       </section>
 
-      {/* SECTION 1: OUR GLOBAL PRESENCE (Desktop GCC 3D Map Bg, hidden cleanly on Mobile) */}
       <section
         className="contact-map-section"
         style={{
@@ -203,7 +180,6 @@ export default function ContactPage() {
         </div>
       </section>
 
-      {/* SECTION 2: OUR BRANCHES ACROSS UAE (Desktop UAE 3D Map Bg, hidden cleanly on Mobile) */}
       <section
         className="contact-map-section is-uae"
         style={{
@@ -235,7 +211,6 @@ export default function ContactPage() {
         </div>
       </section>
 
-      {/* CONSULTATION REQUEST FORM + VISUAL */}
       <section id="inquiry-form" className="dac-section is-muted">
         <div className="dac-container">
           <div className="dac-split">

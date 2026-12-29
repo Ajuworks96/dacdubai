@@ -1,55 +1,68 @@
-import { parseWpHtmlToSections, decodeHtmlEntities } from '../utils/wpContentParser';
-import {
-  getWpBaseUrl,
-  loadRuntimeWpConfig,
-  shouldUseSameOriginProxy,
-  toMirroredAssetUrl,
-} from '../utils/wpUrl';
+import fs from 'node:fs';
+import path from 'node:path';
+import { ensureServerDomParser } from './serverDom';
+import { decodeHtmlEntities, parseWpHtmlToSections } from '../utils/wpContentParser';
+import { toMirroredAssetUrl } from '../utils/wpUrl';
+
+const SNAPSHOT_CUTOFF_MS = Date.parse('2026-11-25T12:00:00Z');
 
 let _pagesStructured = null;
 let _pagesFallback = null;
 let _projectsFallback = null;
 let _tablesFallback = null;
 
-// Static snapshot baseline timestamp — any live WP page modified after this re-parses dynamically
-const SNAPSHOT_CUTOFF_MS = Date.parse('2026-11-25T12:00:00Z');
-
-async function wpRequestJson(endpoint, { method = 'GET', body = null, timeoutMs = 7000 } = {}) {
-  await loadRuntimeWpConfig();
-  const baseUrl = getWpBaseUrl();
-  const useProxy = shouldUseSameOriginProxy();
-  const urls = useProxy
-    ? [endpoint, ...(baseUrl ? [`${baseUrl}${endpoint}`] : [])]
-    : [...(baseUrl ? [`${baseUrl}${endpoint}`] : []), endpoint];
-
-  let lastErr = null;
-  for (const targetUrl of [...new Set(urls)]) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs);
-    try {
-      const headers = { Accept: 'application/json' };
-      const init = { method, signal: controller.signal, headers };
-      if (body !== null) {
-        headers['Content-Type'] = 'application/json';
-        init.body = JSON.stringify(body);
-      }
-      const res = await fetch(targetUrl, init);
-      const ct = (res.headers.get('content-type') || '').toLowerCase();
-      if (!res.ok || ct.includes('text/html')) {
-        throw new Error(`WP HTTP ${res.status}`);
-      }
-      return await res.json();
-    } catch (err) {
-      lastErr = err;
-    } finally {
-      clearTimeout(timer);
-    }
-  }
-  throw lastErr || new Error('WordPress API unavailable');
+async function loadStructuredPages() {
+  if (!_pagesStructured) _pagesStructured = (await import('../data/pages-structured.json')).default;
+  return _pagesStructured;
 }
 
-async function wpFetchJson(endpoint, timeoutMs = 6000) {
-  return wpRequestJson(endpoint, { method: 'GET', timeoutMs });
+async function loadPagesFallback() {
+  if (!_pagesFallback) _pagesFallback = (await import('../data/pages-fallback.json')).default;
+  return _pagesFallback;
+}
+
+async function loadProjectsFallback() {
+  if (!_projectsFallback) _projectsFallback = (await import('../data/projects.json')).default;
+  return _projectsFallback;
+}
+
+async function loadTablesFallback() {
+  if (!_tablesFallback) _tablesFallback = (await import('../data/tables.json')).default;
+  return _tablesFallback;
+}
+
+export function getServerWpBaseUrl() {
+  const envUrl =
+    process.env.WP_BASE_URL ||
+    process.env.NEXT_PUBLIC_WP_BASE_URL ||
+    process.env.VITE_WP_BASE_URL;
+  if (envUrl) return envUrl.replace(/\/$/, '');
+
+  try {
+    const cfgPath = path.join(process.cwd(), 'public', 'wp-config.json');
+    if (fs.existsSync(cfgPath)) {
+      const cfg = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
+      if (cfg?.wpBaseUrl) return String(cfg.wpBaseUrl).replace(/\/$/, '');
+    }
+  } catch {
+    // Fallback cleanly
+  }
+  return 'https://dacdubai.com';
+}
+
+async function wpServerFetchJson(endpoint, { revalidate = 60, timeoutMs = 6000, skipNextCache = false } = {}) {
+  const baseUrl = getServerWpBaseUrl();
+  const targetUrl = `${baseUrl}${endpoint}`;
+  const res = await fetch(targetUrl, {
+    ...(skipNextCache ? { cache: 'no-store' } : { next: { revalidate } }),
+    headers: { Accept: 'application/json' },
+    signal: AbortSignal.timeout(timeoutMs),
+  });
+  const ct = (res.headers.get('content-type') || '').toLowerCase();
+  if (!res.ok || ct.includes('text/html')) {
+    throw new Error(`WP HTTP ${res.status}`);
+  }
+  return await res.json();
 }
 
 function extractWpSeo(lp, { title = '', description = '', image = '' } = {}) {
@@ -66,7 +79,7 @@ function extractWpSeo(lp, { title = '', description = '', image = '' } = {}) {
     '';
 
   return {
-    title: ds.title || yh.title || title || '',
+    title: ds.title || yh.title || '',
     description: ds.description || yh.description || yh.og_description || rawExcerpt || description || '',
     ogImage: ogImg,
     canonical: ds.canonical || yh.canonical || '',
@@ -80,33 +93,6 @@ function isLivePageNewer(lp, existing, rawMatch) {
   const baselineMs = rawMatch?.modified ? Date.parse(rawMatch.modified) : SNAPSHOT_CUTOFF_MS;
   const liveMs = lp?.modified_gmt ? Date.parse(`${lp.modified_gmt}Z`) : lp?.modified ? Date.parse(lp.modified) : 0;
   return Number.isFinite(liveMs) && Number.isFinite(baselineMs) && liveMs > baselineMs;
-}
-
-const SNAPSHOT_SYNC_LOADER = {
-  structured: () => import('../data/pages-structured.json'),
-  fallback: () => import('../data/pages-fallback.json'),
-  projects: () => import('../data/projects.json'),
-  tables: () => import('../data/tables.json'),
-};
-
-async function loadStructuredPages() {
-  if (!_pagesStructured) _pagesStructured = (await SNAPSHOT_SYNC_LOADER.structured()).default;
-  return _pagesStructured;
-}
-
-async function loadPagesFallback() {
-  if (!_pagesFallback) _pagesFallback = (await SNAPSHOT_SYNC_LOADER.fallback()).default;
-  return _pagesFallback;
-}
-
-async function loadProjectsFallback() {
-  if (!_projectsFallback) _projectsFallback = (await SNAPSHOT_SYNC_LOADER.projects()).default;
-  return _projectsFallback;
-}
-
-async function loadTablesFallback() {
-  if (!_tablesFallback) _tablesFallback = (await SNAPSHOT_SYNC_LOADER.tables()).default;
-  return _tablesFallback;
 }
 
 function buildBgMapFromStructured(structuredPage) {
@@ -127,25 +113,18 @@ function buildBgMapFromStructured(structuredPage) {
   return map;
 }
 
-export async function fetchSiteChrome() {
-  try {
-    const custom = await wpFetchJson('/wp-json/dac/v1/site-data', 3000);
-    if (custom?.headerHtml || custom?.footerHtml) return custom;
-  } catch {
-    // Pure React Navbar & Footer handle chrome
-  }
-  return {};
-}
-
-export async function fetchAllPages() {
+export async function getServerAllPages() {
+  ensureServerDomParser();
   const structuredMap = await loadStructuredPages();
   const tablesByKey = await loadTablesFallback();
   const list = Object.values(structuredMap);
 
   try {
-    const live = await wpFetchJson('/wp-json/wp/v2/pages?per_page=100');
+    const live = await wpServerFetchJson('/wp-json/wp/v2/pages?per_page=100', {
+      skipNextCache: true,
+    });
     if (Array.isArray(live) && live.length > 0) {
-      const merged = new Map(list.map((p) => [p.slug, p]));
+      const merged = new Map(list.map((p) => [p.slug, { ...p }]));
       const rawPages = await loadPagesFallback();
       const rawBySlug = new Map(rawPages.map((r) => [r.slug, r]));
 
@@ -160,6 +139,7 @@ export async function fetchAllPages() {
           merged.set(lp.slug, {
             id: lp.id,
             slug: lp.slug,
+            modified: lp.modified_gmt || lp.modified || '',
             title: cleanTitle,
             seo: extractWpSeo(lp, { title: cleanTitle }),
             sections: parseWpHtmlToSections(html, {
@@ -171,24 +151,28 @@ export async function fetchAllPages() {
             }),
           });
         } else if (existing) {
+          existing.modified = lp.modified_gmt || lp.modified || '';
           existing.seo = extractWpSeo(lp, { title: existing.title });
         }
       }
       return [...merged.values()];
     }
   } catch {
-    // Offline fallback snapshot
+    // Verified static snapshot fallback
   }
   return list;
 }
 
-export async function fetchPageBySlug(slug) {
+export async function getServerPageBySlug(slug) {
+  ensureServerDomParser();
   const cleanSlug = (slug || 'home').replace(/^\/+|\/+$/g, '');
   const structuredMap = await loadStructuredPages();
-  const existing = structuredMap[cleanSlug] || null;
+  const existing = structuredMap[cleanSlug] ? { ...structuredMap[cleanSlug] } : null;
 
   try {
-    const liveArr = await wpFetchJson(`/wp-json/wp/v2/pages?slug=${encodeURIComponent(cleanSlug)}&_embed=1`);
+    const liveArr = await wpServerFetchJson(
+      `/wp-json/wp/v2/pages?slug=${encodeURIComponent(cleanSlug)}&_embed=1`
+    );
     if (Array.isArray(liveArr) && liveArr[0]) {
       const lp = liveArr[0];
       const tablesByKey = await loadTablesFallback();
@@ -201,16 +185,14 @@ export async function fetchPageBySlug(slug) {
         const cleanTitle = decodeHtmlEntities(lp.title?.rendered || existing?.title || cleanSlug);
         let parsedSections = html
           ? parseWpHtmlToSections(html, {
-            slug: lp.slug,
-            bgMap: buildBgMapFromStructured(existing),
-            tablesByKey,
-            liveUeTables: lp.dac_ue_tables || {},
-            pageTitle: cleanTitle,
-          })
+              slug: lp.slug,
+              bgMap: buildBgMapFromStructured(existing),
+              tablesByKey,
+              liveUeTables: lp.dac_ue_tables || {},
+              pageTitle: cleanTitle,
+            })
           : [];
 
-        // Auto-add DAC Hero banner when a page is created with WordPress Block Editor / Classic Editor
-        // (without Elementor container sections) so it matches the site design automatically.
         const hasHeroOrH1 = parsedSections.some(
           (s) => s.variant === 'hero' || s.blocks?.some((b) => b.type === 'heading' && b.level === 'h1')
         );
@@ -247,7 +229,7 @@ export async function fetchPageBySlug(slug) {
       }
     }
   } catch {
-    // Offline / static snapshot fallback
+    // Verified static snapshot fallback
   }
 
   if (existing) return existing;
@@ -268,49 +250,52 @@ export async function fetchPageBySlug(slug) {
   };
 }
 
-export async function getTablesForPage(slug, liveUeTables = null) {
-  const all = await loadTablesFallback();
-  const result = {};
-  for (const v of Object.values(all)) {
-    if (v.slug === slug) result[v.widgetId] = v;
-  }
-  if (liveUeTables && typeof liveUeTables === 'object') {
-    Object.assign(result, liveUeTables);
-  }
-  return result;
-}
-
-export async function fetchAllProjects() {
+export async function getServerAllProjects() {
+  ensureServerDomParser();
   const fallback = await loadProjectsFallback();
   try {
-    const live = await wpFetchJson('/wp-json/wp/v2/project?per_page=100&_embed=1');
+    const [live, mediaBatch] = await Promise.all([
+      wpServerFetchJson('/wp-json/wp/v2/project?per_page=100&_embed=1'),
+      wpServerFetchJson('/wp-json/wp/v2/media?per_page=100&_fields=id,post,source_url').catch(() => []),
+    ]);
+
     if (Array.isArray(live) && live.length > 0) {
       const bySlug = new Map(fallback.map((p) => [p.slug, p]));
+      const mediaByPostId = new Map();
+      if (Array.isArray(mediaBatch)) {
+        for (const m of mediaBatch) {
+          if (m?.post && m?.source_url) {
+            const arr = mediaByPostId.get(m.post) || [];
+            arr.push(m.source_url);
+            mediaByPostId.set(m.post, arr);
+          }
+        }
+      }
+
       const items = await Promise.all(
         live.map(async (lp) => {
           const fb = bySlug.get(lp.slug) || {};
           const htmlSource = lp.dac_project_meta?.rendered_html || lp.content?.rendered || '';
-          const doc =
-            typeof globalThis.DOMParser !== 'undefined' && htmlSource
-              ? new globalThis.DOMParser().parseFromString(htmlSource, 'text/html')
-              : null;
+          const doc = htmlSource ? new globalThis.DOMParser().parseFromString(htmlSource, 'text/html') : null;
           const htmlImgs = doc
             ? [...doc.querySelectorAll('img')]
-              .map((img) => img.getAttribute('src') || '')
-              .filter(Boolean)
+                .map((img) => img.getAttribute('src') || '')
+                .filter(Boolean)
             : [];
           const bridgeImgs = Array.isArray(lp.dac_project_meta?.attachments)
             ? lp.dac_project_meta.attachments
             : [];
-          let attachedImgs = [...new Set([...htmlImgs, ...bridgeImgs])];
+          const batchImgs = mediaByPostId.get(lp.id) || [];
+          let attachedImgs = [...new Set([...htmlImgs, ...bridgeImgs, ...batchImgs])];
 
-          // When a brand-new project is published in WP without the bridge plugin active yet,
-          // read attached WP Media Library images via parent query so nothing appears blank.
           if (!attachedImgs.length && !fb.images?.length) {
             try {
-              const media = await wpFetchJson(`/wp-json/wp/v2/media?parent=${lp.id}&per_page=12&_fields=source_url`, 3500);
-              if (Array.isArray(media)) {
-                attachedImgs = media.map((m) => m.source_url).filter(Boolean);
+              const singleMedia = await wpServerFetchJson(
+                `/wp-json/wp/v2/media?parent=${lp.id}&per_page=12&_fields=source_url`,
+                { timeoutMs: 3500 }
+              );
+              if (Array.isArray(singleMedia)) {
+                attachedImgs = singleMedia.map((m) => m.source_url).filter(Boolean);
               }
             } catch {
               // Optional media lookup
@@ -323,8 +308,8 @@ export async function fetchAllProjects() {
               : [];
           const liveParas = doc
             ? [...doc.querySelectorAll('p, .elementor-widget-text-editor')]
-              .map((n) => n.textContent.replace(/\s+/g, ' ').trim())
-              .filter(Boolean)
+                .map((n) => n.textContent.replace(/\s+/g, ' ').trim())
+                .filter(Boolean)
             : [];
           const cleanTitle = decodeHtmlEntities((lp.title?.rendered || fb.title || '').replace(/<[^>]+>/g, '').trim());
           const combinedLiveParas = [...new Set([...liveParas, ...acfValues])];
@@ -340,6 +325,7 @@ export async function fetchAllProjects() {
             '';
           const rawImages = attachedImgs.length ? attachedImgs : fb.images || (mediaImg ? [mediaImg] : []);
           const resolveImg = (u) => (fb.slug ? toMirroredAssetUrl(u) : u);
+
           return {
             ...fb,
             id: lp.id,
@@ -351,6 +337,7 @@ export async function fetchAllProjects() {
               image: mediaImg,
             }),
             date: lp.date || fb.date,
+            modified: lp.modified_gmt || lp.modified || lp.date || fb.date || '',
             paragraphs: paras.length ? paras : fb.paragraphs || [],
             images: rawImages.map(resolveImg),
             featuredImage: resolveImg(mediaImg),
@@ -360,7 +347,7 @@ export async function fetchAllProjects() {
       return items;
     }
   } catch {
-    // Verified projects fallback
+    // Verified projects snapshot fallback
   }
   return fallback.map((p) => ({
     ...p,
@@ -369,15 +356,20 @@ export async function fetchAllProjects() {
   }));
 }
 
-export async function fetchProjectBySlug(slug) {
+export async function getServerProjectBySlug(slug) {
   const clean = (slug || '').replace(/^\/+|\/+$/g, '');
-  const list = await fetchAllProjects();
-  return list.find((p) => p.slug === clean) || null;
+  const list = await getServerAllProjects();
+  return {
+    project: list.find((p) => p.slug === clean) || null,
+    others: list.filter((p) => p.slug !== clean).slice(0, 3),
+  };
 }
 
-function normalizeWpPost(lp) {
+function normalizeServerWpPost(lp) {
   const rawTitle = decodeHtmlEntities((lp.title?.rendered || '').replace(/<[^>]+>/g, '').trim());
-  const rawExcerpt = decodeHtmlEntities((lp.excerpt?.rendered || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim());
+  const rawExcerpt = decodeHtmlEntities(
+    (lp.excerpt?.rendered || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
+  );
   const rawContent = lp.content?.rendered || '';
   const plainWords = rawContent.replace(/<[^>]+>/g, ' ').trim().split(/\s+/).filter(Boolean).length;
   const readingMinutes = Math.max(1, Math.ceil(plainWords / 200));
@@ -411,11 +403,12 @@ function normalizeWpPost(lp) {
     id: lp.id,
     slug: lp.slug,
     title: rawTitle || lp.slug,
-    seoTitle: seo.title || rawTitle,
+    seoTitle: seo.title || '',
     seoDescription: seo.description || excerptText,
     seoImage: seo.ogImage || mediaUrl,
     seoNoindex: seo.noindex,
     date: lp.date || '',
+    modified: lp.modified_gmt || lp.modified || lp.date || '',
     formattedDate,
     author: lp._embedded?.author?.[0]?.name || 'DAC Editorial Team',
     readingMinutes,
@@ -427,22 +420,13 @@ function normalizeWpPost(lp) {
   };
 }
 
-/**
- * Fetch Blog Posts strictly from the live WordPress REST API (`wp/v2/posts`).
- * Zero static dummy blogs are injected: when WP has 0 published posts, returns `[]`.
- */
-export async function fetchAllBlogs() {
-  const res = await fetchBlogsState();
-  return res.posts;
-}
-
-export async function fetchBlogsState() {
-  await loadRuntimeWpConfig();
-  const wpBaseUrl = getWpBaseUrl();
+export async function getServerBlogsState() {
+  ensureServerDomParser();
+  const wpBaseUrl = getServerWpBaseUrl();
   try {
-    const live = await wpFetchJson('/wp-json/wp/v2/posts?per_page=100&_embed=1');
+    const live = await wpServerFetchJson('/wp-json/wp/v2/posts?per_page=100&_embed=1');
     if (Array.isArray(live)) {
-      const posts = live.map(normalizeWpPost);
+      const posts = live.map(normalizeServerWpPost);
       return { posts, status: posts.length ? 'ok' : 'empty', wpBaseUrl };
     }
     return { posts: [], status: 'empty', wpBaseUrl };
@@ -451,25 +435,78 @@ export async function fetchBlogsState() {
   }
 }
 
-export async function fetchBlogBySlug(slug) {
-  const clean = (slug || '').replace(/^\/+|\/+$/g, '').replace(/\.html$/i, '');
-  if (!clean) return null;
+export async function getServerSitemapData() {
+  ensureServerDomParser();
+  const structuredMap = await loadStructuredPages();
+  const fallbackPages = Object.values(structuredMap).map((p) => ({
+    slug: p.slug,
+    modified: p.modified || '',
+    noindex: Boolean(p.seo?.noindex),
+  }));
+
+  let pages = fallbackPages;
   try {
-    const arr = await wpFetchJson(`/wp-json/wp/v2/posts?slug=${encodeURIComponent(clean)}&_embed=1`);
-    if (Array.isArray(arr) && arr[0]) return normalizeWpPost(arr[0]);
+    const livePages = await wpServerFetchJson(
+      '/wp-json/wp/v2/pages?per_page=100&_fields=id,slug,modified,modified_gmt,dac_seo,yoast_head_json'
+    );
+    if (Array.isArray(livePages) && livePages.length > 0) {
+      const bySlug = new Map(fallbackPages.map((p) => [p.slug, p]));
+      for (const lp of livePages) {
+        if (!lp?.slug) continue;
+        const seo = extractWpSeo(lp, { title: lp.slug });
+        bySlug.set(lp.slug, {
+          slug: lp.slug,
+          modified: lp.modified_gmt || lp.modified || '',
+          noindex: seo.noindex,
+        });
+      }
+      pages = [...bySlug.values()];
+    }
   } catch {
-    // Handled cleanly in BlogDetailPage
+    // Static snapshot fallback
   }
-  return null;
+
+  const fallbackProjects = await loadProjectsFallback();
+  let projects = fallbackProjects.map((p) => ({
+    slug: p.slug,
+    modified: p.modified || p.date || '',
+    noindex: Boolean(p.seo?.noindex),
+  }));
+  try {
+    const liveProjects = await wpServerFetchJson(
+      '/wp-json/wp/v2/project?per_page=100&_fields=id,slug,date,modified,modified_gmt,dac_seo,yoast_head_json'
+    );
+    if (Array.isArray(liveProjects) && liveProjects.length > 0) {
+      projects = liveProjects.map((lp) => {
+        const seo = extractWpSeo(lp, { title: lp.slug });
+        return {
+          slug: lp.slug,
+          modified: lp.modified_gmt || lp.modified || lp.date || '',
+          noindex: seo.noindex,
+        };
+      });
+    }
+  } catch {
+    // Static snapshot fallback
+  }
+
+  const blogsRes = await getServerBlogsState();
+  return { pages, projects, posts: blogsRes.posts || [] };
 }
 
-/**
- * Submit a consultation inquiry to the WordPress REST endpoint (`dac/v1/contact`).
- */
-export async function submitContactInquiry(payload) {
-  return wpRequestJson('/wp-json/dac/v1/contact', {
-    method: 'POST',
-    body: payload,
-    timeoutMs: 9000,
-  });
+export async function getServerBlogBySlug(slug) {
+  ensureServerDomParser();
+  const clean = (slug || '').replace(/^\/+|\/+$/g, '').replace(/\.html$/i, '');
+  if (!clean) return { post: null, related: [] };
+  try {
+    const [{ posts }, arr] = await Promise.all([
+      getServerBlogsState(),
+      wpServerFetchJson(`/wp-json/wp/v2/posts?slug=${encodeURIComponent(clean)}&_embed=1`),
+    ]);
+    const post = Array.isArray(arr) && arr[0] ? normalizeServerWpPost(arr[0]) : null;
+    const related = posts.filter((b) => b.slug !== post?.slug).slice(0, 3);
+    return { post, related };
+  } catch {
+    return { post: null, related: [] };
+  }
 }

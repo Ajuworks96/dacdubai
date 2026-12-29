@@ -1,31 +1,13 @@
+'use client';
+
 import { useEffect, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { fetchAllBlogs, fetchBlogBySlug } from '../services/wpApi';
-import { applyPageSeo } from '../utils/seo';
+import Link from 'next/link';
 import { attachWpImageFallbacks, handleWpImageError, prepareWpHtml, toCssBgFallback, toMirroredAssetUrl } from '../utils/wpUrl';
 
-export default function BlogDetailPage() {
-  const { slug } = useParams();
+export default function BlogDetailView({ post = null, related = [] }) {
   const proseRef = useRef(null);
-  const [post, setPost] = useState(null);
-  const [related, setRelated] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
   const [progress, setProgress] = useState(0);
-
-  useEffect(() => {
-    let active = true;
-    setLoading(true);
-    Promise.all([fetchBlogBySlug(slug), fetchAllBlogs()]).then(([current, all]) => {
-      if (!active) return;
-      setPost(current);
-      setRelated((all || []).filter((b) => b.slug !== current?.slug).slice(0, 3));
-      setLoading(false);
-    });
-    return () => {
-      active = false;
-    };
-  }, [slug]);
 
   useEffect(() => {
     const onScroll = () => {
@@ -38,39 +20,12 @@ export default function BlogDetailPage() {
 
   useEffect(() => {
     if (post?.title) {
-      applyPageSeo({
-        title: `${post.seoTitle || post.title} | DAC Dubai Journal`,
-        description: post.seoDescription || post.excerpt || '',
-        canonicalPath: `/blogs/${post.slug}/`,
-        image: post.seoImage || post.featuredImage,
-        type: 'article',
-        noindex: post.seoNoindex,
-        schema: {
-          '@context': 'https://schema.org',
-          '@type': 'Article',
-          headline: post.seoTitle || post.title,
-          description: post.seoDescription || post.excerpt || '',
-          datePublished: post.date || undefined,
-          author: { '@type': 'Organization', name: post.author || 'DAC Editorial Team' },
-          publisher: { '@type': 'Organization', name: 'DAC LED Advertising Dubai' },
-        },
-      });
       document.body.className = 'dac-page-blog-detail';
     }
     if (post?.contentHtml && proseRef.current) {
       attachWpImageFallbacks(proseRef.current);
     }
   }, [post]);
-
-  if (loading) {
-    return (
-      <section className="dac-section" style={{ textAlign: 'center', minHeight: '420px' }}>
-        <div className="dac-container">
-          <p style={{ color: 'var(--dac-blue)', fontWeight: 600 }}>Loading article from WordPress…</p>
-        </div>
-      </section>
-    );
-  }
 
   if (!post) {
     return (
@@ -82,7 +37,7 @@ export default function BlogDetailPage() {
             </div>
             <h1>Article Not Found</h1>
             <p>The requested blog post could not be found in WordPress.</p>
-            <Link to="/blog/" className="dac-btn dac-btn-primary">
+            <Link href="/blog/" className="dac-btn dac-btn-primary">
               Back to All Articles
             </Link>
           </div>
@@ -91,7 +46,7 @@ export default function BlogDetailPage() {
     );
   }
 
-  const shareUrl = typeof window !== 'undefined' ? window.location.href : '';
+  const shareUrl = typeof window !== 'undefined' ? window.location.href : `https://dacdubai.com/blogs/${post.slug}/`;
 
   const copyLink = () => {
     if (navigator.clipboard && shareUrl) {
@@ -103,7 +58,7 @@ export default function BlogDetailPage() {
   };
 
   return (
-    <main>
+    <>
       <div className="dac-reading-bar" style={{ width: `${progress}%` }} aria-hidden="true" />
 
       <section
@@ -116,9 +71,9 @@ export default function BlogDetailPage() {
       >
         <div className="dac-container page-hero-inner">
           <div className="dac-breadcrumb">
-            <Link to="/">Home</Link>
+            <Link href="/">Home</Link>
             <i className="fas fa-chevron-right" style={{ fontSize: '10px' }} aria-hidden="true" />
-            <Link to="/blog/">Blogs</Link>
+            <Link href="/blog/">Blogs</Link>
             <i className="fas fa-chevron-right" style={{ fontSize: '10px' }} aria-hidden="true" />
             <span>{post.title}</span>
           </div>
@@ -202,7 +157,7 @@ export default function BlogDetailPage() {
               Talk with DAC Dubai&apos;s engineering team for site surveys and tailored technical proposals.
             </p>
           </div>
-          <Link to="/contact-us/" className="dac-cta-btn">
+          <Link href="/contact-us/" className="dac-cta-btn">
             Request Consultation <i className="fas fa-arrow-right" aria-hidden="true" />
           </Link>
         </div>
@@ -212,7 +167,7 @@ export default function BlogDetailPage() {
             <h2 className="dac-section-heading">More From WordPress Journal</h2>
             <div className="dac-blog-grid-v2">
               {related.map((r) => (
-                <Link key={r.slug} to={`/blogs/${r.slug}/`} className="dac-blog-card-v2">
+                <Link key={r.slug} href={`/blogs/${r.slug}/`} className="dac-blog-card-v2">
                   <div className="dac-blog-card-v2__media">
                     {r.featuredImage ? (
                       <img
@@ -245,6 +200,6 @@ export default function BlogDetailPage() {
           </section>
         ) : null}
       </article>
-    </main>
+    </>
   );
 }

@@ -66,7 +66,7 @@ export const MEGA_MENU_CATEGORIES = [
       { label: 'Fabric Printing', to: '/fabric-printing/' },
       { label: 'Flex & Banner Printing', to: '/flex-banner-printing/' },
       { label: 'Rollup & Popup Printing', to: '/rollup-popup-printing/' },
-      { label: 'Vehicle Graphics', to: '/services/vehicle-graphic-service.html' },
+      { label: 'Vehicle Graphics', to: '/vehicle-graphic-service/' },
     ],
   },
 ];

@@ -1,5 +1,7 @@
-# Dependencies & build output
+# Dependencies & Next.js build output
 node_modules/
+.next/
+out/
 dist/
 .vercel/
 

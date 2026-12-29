@@ -1,5 +1,7 @@
+'use client';
+
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { toCssBgFallback } from '../../utils/wpUrl';
 
 function IconBadge({ iconKey }) {
@@ -70,7 +72,7 @@ export default function FlipCardGrid({ items = [] }) {
                 <p>{item.backDesc || item.frontDesc}</p>
                 {item.href && item.href !== '/services/' ? (
                   <Link
-                    to={item.href}
+                    href={item.href}
                     className="dac-btn dac-btn-white dac-btn-sm"
                     style={{ marginTop: '14px' }}
                     onClick={(e) => e.stopPropagation()}

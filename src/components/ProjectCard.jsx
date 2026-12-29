@@ -1,4 +1,6 @@
-import { Link } from 'react-router-dom';
+'use client';
+
+import Link from 'next/link';
 import { decodeHtmlEntities } from '../utils/wpContentParser';
 import { handleWpImageError } from '../utils/wpUrl';
 
@@ -41,7 +43,7 @@ export default function ProjectCard({ project }) {
   const badge = pickProjectBadge(project);
 
   return (
-    <Link to={`/project/${project.slug}/`} className="dac-project-card">
+    <Link href={`/project/${project.slug}/`} className="dac-project-card">
       <div className="dac-project-card__media">
         {imgSrc ? (
           <img

@@ -1,28 +1,14 @@
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+'use client';
+
+import Link from 'next/link';
 import { Autoplay, Navigation, Pagination } from 'swiper/modules';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { BROCHURE_URL } from '../data/navigation';
-import { fetchAllProjects, fetchPageBySlug } from '../services/wpApi';
-import { applyPageSeo } from '../utils/seo';
 import { handleWpImageError, toMirroredAssetUrl } from '../utils/wpUrl';
 import FlipCardGrid from '../components/sections/FlipCardGrid';
 import FaqAccordion from '../components/sections/FaqAccordion';
 import ClientLogoCarousel from '../components/sections/ClientLogoCarousel';
 import ProjectCard from '../components/ProjectCard';
-
-function pickCleanWpText(section, idx = 0, fallback = '') {
-  const candidates = (section?.blocks || [])
-    .filter((b) => b.type === 'richText' && b.text && !/lorem\s+ipsum/i.test(b.text))
-    .map((b) => b.text.replace(/^["'\u201c]+|["'\u201d]+$/g, '').trim())
-    .filter((t) => t.length > 20 && !/^visionary\s+owners$/i.test(t));
-  return candidates[idx] || fallback;
-}
-
-function pickSectionHeading(section, idx = 0, fallback = '') {
-  const headings = (section?.blocks || []).filter((b) => b.type === 'heading' && b.text);
-  return headings[idx]?.text?.trim() || fallback;
-}
 
 const SERVICE_OVERVIEW_CARDS = [
   {
@@ -233,15 +219,15 @@ const EXPO_SHOWCASE_CARDS = [
 
 const DEFAULT_HOME_FAQS = [
   {
-    question: 'Can I rent LED Screen in Dubai?',
+    question: 'Can I rent LED screen in Dubai?',
     answers: [
-      'Yes, DAC offers short-term and long-term indoor, outdoor, poster, and interactive LED screen rentals for exhibitions, corporate conferences, concerts, weddings, and retail activations across Dubai and the UAE, complete with transport, rigging, and technical operation.',
+      'Yes, DAC offers both short-term and long-term indoor, outdoor, poster, and interactive LED screen rentals for exhibitions, corporate conferences, concerts, weddings, and brand activations across Dubai & UAE with complete transport, rigging, and on-site technical operation.',
     ],
   },
   {
     question: 'Does DAC provide fast installation for urgent LED screen projects in Dubai?',
     answers: [
-      'Yes, DAC specializes in quick turnaround installations for urgent LED screen projects in Dubai. With large ready stock locally in the UAE, our in-house engineering team delivers and commissions turnkey setups on tight deadlines.',
+      'Yes! With our ready stock warehouse in Al Khabaisi, Dubai and dedicated 24/7 engineering installation team, we deliver rapid deployment for exhibitions at DWTC, retail launches, and urgent outdoor display installations.',
     ],
   },
   {
@@ -264,35 +250,23 @@ const DEFAULT_HOME_FAQS = [
   },
 ];
 
-export default function HomePage() {
-  const [homeData, setHomeData] = useState(null);
-  const [projects, setProjects] = useState([]);
+function pickCleanWpText(section, idx = 0, fallback = '') {
+  const candidates = (section?.blocks || [])
+    .filter((b) => b.type === 'richText' && b.text && !/lorem\s+ipsum/i.test(b.text))
+    .map((b) => b.text.replace(/^["'\u201c]+|["'\u201d]+$/g, '').trim())
+    .filter((t) => t.length > 20 && !/^visionary\s+owners$/i.test(t));
+  return candidates[idx] || fallback;
+}
 
-  useEffect(() => {
-    applyPageSeo({
-      title: homeData?.seo?.title || 'DAC Dubai - Trusted Indoor & Outdoor LED Screen Supplier in Dubai',
-      description:
-        homeData?.seo?.description ||
-        'Trusted indoor & outdoor LED screen supplier in Dubai & UAE. Fine pixel pitch COB video walls, transparent displays, outdoor digital billboards, rental screens, and signage.',
-      canonicalPath: '/',
-      image: homeData?.seo?.ogImage || '/wp-content/uploads/2025/10/ledscreen.png',
-    });
-  }, [homeData]);
+function pickSectionHeading(section, idx = 0, fallback = '') {
+  const headings = (section?.blocks || []).filter((b) => b.type === 'heading' && b.text);
+  return headings[idx]?.text?.trim() || fallback;
+}
 
-  useEffect(() => {
-    let mounted = true;
-    fetchPageBySlug('home').then((page) => {
-      if (mounted && page) setHomeData(page);
-    });
-    fetchAllProjects().then((list) => {
-      if (mounted && list?.length) setProjects(list);
-    });
-    return () => {
-      mounted = false;
-    };
-  }, []);
+export default function HomeView({ initialHomeData = null, initialProjects = [] }) {
+  const homeData = initialHomeData;
+  const projects = initialProjects;
 
-  // Dynamically read live WordPress Home sections if edited in WordPress, falling back seamlessly
   const sections = homeData?.sections || [];
   const heroSec = sections[0];
   const heroBadgeText =
@@ -361,7 +335,7 @@ export default function HomePage() {
   const attentionImgRaw = attentionSec?.blocks.find((b) => b.type === 'image')?.src || '/wp-content/uploads/2025/10/viewer.png';
 
   const growthSec = sections[7];
-  const growthTitle = pickSectionHeading(growthSec, 0, 'Fueling Your Digital Experience \u2014 They captivate, communicate, and convert');
+  const growthTitle = pickSectionHeading(growthSec, 0, 'Fueling Your Digital Experience — They captivate, communicate, and convert');
   const growthSubTitle = pickSectionHeading(growthSec, 1, 'Crafting Seamless Screen for your Digital Growth');
   const growthBody = pickCleanWpText(
     growthSec,
@@ -383,7 +357,7 @@ export default function HomePage() {
             <h1 className="home-hero-title">{heroTitle}</h1>
 
             <div className="dac-btn-group">
-              <Link to="/contact-us/" className="dac-btn dac-btn-primary">
+              <Link href="/contact-us/" className="dac-btn dac-btn-primary">
                 Get a Quote
               </Link>
               <a href={BROCHURE_URL} target="_blank" rel="noopener noreferrer" className="dac-btn dac-btn-dark">
@@ -426,7 +400,7 @@ export default function HomePage() {
                 />
               </div>
               <div className="home-showcase-card-action">
-                <Link to="/indoor-led-screen/" className="dac-btn dac-btn-outline-light dac-btn-sm">
+                <Link href="/indoor-led-screen/" className="dac-btn dac-btn-outline-light dac-btn-sm">
                   Explore Indoor Displays
                 </Link>
               </div>
@@ -435,7 +409,7 @@ export default function HomePage() {
             <div className="home-blue-copy">
               <h2>{transTitle}</h2>
               <p>{transBody}</p>
-              <Link to="/about-us/" className="dac-btn dac-btn-white">
+              <Link href="/about-us/" className="dac-btn dac-btn-white">
                 Learn More About Us
               </Link>
             </div>
@@ -449,7 +423,7 @@ export default function HomePage() {
                 />
               </div>
               <div className="home-showcase-card-action">
-                <Link to="/outdoor-led-screen/" className="dac-btn dac-btn-outline-light dac-btn-sm">
+                <Link href="/outdoor-led-screen/" className="dac-btn dac-btn-outline-light dac-btn-sm">
                   Explore Outdoor Displays
                 </Link>
               </div>
@@ -466,7 +440,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 4. BUILDING WITH THE BEST TECHNOLOGY + 8-PROJECT CAROUSEL */}
+      {/* 4. BUILDING WITH THE BEST TECHNOLOGY + PROJECT CAROUSEL */}
       <section className="dac-section is-subtle">
         <div className="dac-container">
           <div className="home-tech-grid">
@@ -492,7 +466,7 @@ export default function HomePage() {
                 </div>
               </div>
               <div className="dac-btn-group">
-                <Link to="/projects/" className="dac-btn dac-btn-primary">
+                <Link href="/projects/" className="dac-btn dac-btn-primary">
                   View All Projects
                 </Link>
                 <a href={BROCHURE_URL} target="_blank" rel="noopener noreferrer" className="dac-btn dac-btn-outline">
@@ -541,7 +515,7 @@ export default function HomePage() {
                     <li key={b}>{b}</li>
                   ))}
                 </ul>
-                <Link to={card.to} className="dac-btn dac-btn-primary dac-btn-sm">
+                <Link href={card.to} className="dac-btn dac-btn-primary dac-btn-sm">
                   View More
                 </Link>
               </article>
@@ -559,7 +533,7 @@ export default function HomePage() {
                   <div className="service-detail-copy">
                     <h4>{row.title}</h4>
                     <p>{row.description}</p>
-                    <Link to={row.to} className="dac-btn dac-btn-primary dac-btn-sm">
+                    <Link href={row.to} className="dac-btn dac-btn-primary dac-btn-sm">
                       Learn More
                     </Link>
                   </div>
@@ -567,7 +541,7 @@ export default function HomePage() {
                   <div className="service-detail-cards">
                     <div className="service-mini-grid">
                       {row.cards.map((mini) => (
-                        <Link key={mini.title} to={mini.to} className="service-mini-card">
+                        <Link key={mini.title} href={mini.to} className="service-mini-card">
                           <div className="service-mini-media">
                             <img src={mini.img} alt={mini.title} loading="eager" decoding="async" />
                           </div>
@@ -620,7 +594,7 @@ export default function HomePage() {
                 <h2>{attentionTitle}</h2>
                 <p>{attentionBody}</p>
                 <div className="dac-btn-group">
-                  <Link to="/contact-us/" className="dac-btn dac-btn-white">
+                  <Link href="/contact-us/" className="dac-btn dac-btn-white">
                     Get a Quote
                   </Link>
                   <a href={BROCHURE_URL} target="_blank" rel="noopener noreferrer" className="dac-btn dac-btn-outline-light">
@@ -641,7 +615,7 @@ export default function HomePage() {
             <div className="growth-banner-copy">
               <h2>{growthTitle}</h2>
             </div>
-            <Link to="/projects/" className="dac-btn dac-btn-primary">
+            <Link href="/projects/" className="dac-btn dac-btn-primary">
               Learn More
             </Link>
           </div>
@@ -655,7 +629,7 @@ export default function HomePage() {
             {EXPO_SHOWCASE_CARDS.map((card) => (
               <Link
                 key={card.title}
-                to={card.to}
+                href={card.to}
                 className="expo-card"
                 style={{ backgroundImage: `url("${card.img}")`, textDecoration: 'none' }}
               >

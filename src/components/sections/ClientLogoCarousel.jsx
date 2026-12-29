@@ -1,3 +1,5 @@
+'use client';
+
 import { Autoplay, Navigation } from 'swiper/modules';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { handleWpImageError } from '../../utils/wpUrl';

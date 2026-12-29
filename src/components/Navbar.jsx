@@ -1,5 +1,8 @@
+'use client';
+
 import { useEffect, useRef, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { MEGA_MENU_CATEGORIES, SITE_LOGO, TOP_NAV_LINKS } from '../data/navigation';
 
 function isRouteActive(pathname, to, megaOpen) {
@@ -10,7 +13,7 @@ function isRouteActive(pathname, to, megaOpen) {
 }
 
 export default function Navbar() {
-  const { pathname } = useLocation();
+  const pathname = usePathname() || '/';
   const [megaOpen, setMegaOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileServicesOpen, setMobileServicesOpen] = useState(true);
@@ -64,7 +67,7 @@ export default function Navbar() {
         onMouseLeave={scheduleCloseMega}
       >
         <div className="dac-container dac-header-inner">
-          <Link to="/" className="dac-logo-link" aria-label="DAC Dubai Home">
+          <Link href="/" className="dac-logo-link" aria-label="DAC Dubai Home">
             <img src={SITE_LOGO} alt="DAC LED Advertising Dubai" className="dac-logo-img" />
           </Link>
 
@@ -90,7 +93,7 @@ export default function Navbar() {
               ) : (
                 <Link
                   key={item.label}
-                  to={item.to}
+                  href={item.to}
                   className={`dac-nav-link ${isRouteActive(pathname, item.to, false) ? 'is-active' : ''}`}
                   onMouseEnter={() => setMegaOpen(false)}
                 >
@@ -101,7 +104,7 @@ export default function Navbar() {
           </nav>
 
           <div className="dac-header-cta">
-            <Link to="/contact-us/" className="dac-btn dac-btn-primary dac-btn-sm">
+            <Link href="/contact-us/" className="dac-btn dac-btn-primary dac-btn-sm">
               Contact Us
             </Link>
           </div>
@@ -129,7 +132,7 @@ export default function Navbar() {
               {MEGA_MENU_CATEGORIES.map((cat) => (
                 <div key={cat.title} className="dac-mega-col">
                   <Link
-                    to={cat.to}
+                    href={cat.to}
                     className="dac-mega-heading"
                     onClick={() => setMegaOpen(false)}
                   >
@@ -141,7 +144,7 @@ export default function Navbar() {
                     {cat.items.map((sub) => (
                       <li key={sub.label}>
                         <Link
-                          to={sub.to}
+                          href={sub.to}
                           className={`dac-mega-link ${isRouteActive(pathname, sub.to, false) ? 'is-active' : ''}`}
                           onClick={() => setMegaOpen(false)}
                         >
@@ -178,7 +181,7 @@ export default function Navbar() {
         >
           <div className="dac-mobile-drawer">
             <div className="dac-mobile-head">
-              <Link to="/" className="dac-logo-link" onClick={() => setMobileOpen(false)}>
+              <Link href="/" className="dac-logo-link" onClick={() => setMobileOpen(false)}>
                 <img src={SITE_LOGO} alt="DAC Dubai" className="dac-logo-img" />
               </Link>
               <button
@@ -212,7 +215,7 @@ export default function Navbar() {
                         {MEGA_MENU_CATEGORIES.map((cat) => (
                           <div key={cat.title}>
                             <Link
-                              to={cat.to}
+                              href={cat.to}
                               className="dac-mobile-cat-title"
                               onClick={() => setMobileOpen(false)}
                             >
@@ -221,7 +224,7 @@ export default function Navbar() {
                             {cat.items.map((sub) => (
                               <Link
                                 key={sub.label}
-                                to={sub.to}
+                                href={sub.to}
                                 className="dac-mobile-sublink"
                                 onClick={() => setMobileOpen(false)}
                               >
@@ -236,7 +239,7 @@ export default function Navbar() {
                 ) : (
                   <Link
                     key={item.label}
-                    to={item.to}
+                    href={item.to}
                     className={`dac-mobile-link ${isRouteActive(pathname, item.to, false) ? 'is-active' : ''}`}
                     onClick={() => setMobileOpen(false)}
                   >
@@ -247,7 +250,7 @@ export default function Navbar() {
 
               <div style={{ paddingTop: '16px' }}>
                 <Link
-                  to="/contact-us/"
+                  href="/contact-us/"
                   className="dac-btn dac-btn-primary"
                   style={{ width: '100%' }}
                   onClick={() => setMobileOpen(false)}

@@ -1,33 +1,26 @@
+'use client';
+
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { fetchBlogsState } from '../services/wpApi';
-import { applyPageSeo } from '../utils/seo';
+import Link from 'next/link';
+import { fetchBlogsStateClient } from '../services/wpClient';
 import { handleWpImageError, toMirroredAssetUrl } from '../utils/wpUrl';
 
-export default function BlogListPage() {
-  const [blogs, setBlogs] = useState([]);
-  const [status, setStatus] = useState('loading');
+export default function BlogListView({ initialState = { posts: [], status: 'empty' } }) {
+  const [blogs, setBlogs] = useState(initialState.posts || []);
+  const [status, setStatus] = useState(initialState.status || 'empty');
   const [search, setSearch] = useState('');
   const [activeCategory, setActiveCategory] = useState('All');
 
+  useEffect(() => {
+    document.body.className = 'dac-page-blog';
+  }, []);
+
   const loadPosts = useCallback(async () => {
     setStatus('loading');
-    const res = await fetchBlogsState();
+    const res = await fetchBlogsStateClient();
     setBlogs(res.posts);
     setStatus(res.status);
   }, []);
-
-  useEffect(() => {
-    applyPageSeo({
-      title: 'Journal & Insights – DAC Dubai | LED Screens & Digital Signage',
-      description:
-        'Expert insights on indoor and outdoor LED screens, COB/GOB technology, retail video walls, and digital signage engineering in Dubai & UAE.',
-      canonicalPath: '/blog/',
-      image: '/wp-content/uploads/2026/02/5IpxpYJeZIEqRAaYop9m8.png',
-    });
-    document.body.className = 'dac-page-blog';
-    loadPosts();
-  }, [loadPosts]);
 
   const categories = useMemo(() => {
     const counts = new Map();
@@ -57,14 +50,14 @@ export default function BlogListPage() {
   const gridPosts = filtered.length > 1 ? filtered.slice(1) : [];
 
   return (
-    <main>
+    <>
       <section
         className="page-hero dac-animate-up"
         style={{ backgroundImage: 'url("/wp-content/uploads/2026/02/5IpxpYJeZIEqRAaYop9m8.png")' }}
       >
         <div className="dac-container page-hero-inner">
           <div className="dac-breadcrumb">
-            <Link to="/">Home</Link>
+            <Link href="/">Home</Link>
             <i className="fas fa-chevron-right" style={{ fontSize: '10px' }} aria-hidden="true" />
             <span>Blogs</span>
           </div>
@@ -101,14 +94,13 @@ export default function BlogListPage() {
                 <button type="button" onClick={loadPosts} className="dac-btn dac-btn-primary">
                   <i className="fas fa-sync-alt" aria-hidden="true" /> Refresh Articles
                 </button>
-                <Link to="/projects/" className="dac-btn dac-btn-outline">
+                <Link href="/projects/" className="dac-btn dac-btn-outline">
                   Explore Completed Projects
                 </Link>
               </div>
             </div>
           ) : (
             <>
-              {/* Clean Search & Dynamic Category Toolbar */}
               <div className="dac-blog-toolbar-v2">
                 <div className="dac-blog-search">
                   <i className="fas fa-search" aria-hidden="true" />
@@ -156,9 +148,8 @@ export default function BlogListPage() {
                 </div>
               ) : (
                 <>
-                  {/* Editorial Featured Lead Card */}
                   {featuredPost ? (
-                    <Link to={`/blogs/${featuredPost.slug}/`} className="dac-blog-featured">
+                    <Link href={`/blogs/${featuredPost.slug}/`} className="dac-blog-featured">
                       <div className="dac-blog-featured__media">
                         {featuredPost.featuredImage ? (
                           <img
@@ -193,11 +184,10 @@ export default function BlogListPage() {
                     </Link>
                   ) : null}
 
-                  {/* Uniform Equal-Height Card Grid */}
                   {gridPosts.length > 0 ? (
                     <div className="dac-blog-grid-v2">
                       {gridPosts.map((post) => (
-                        <Link key={post.slug} to={`/blogs/${post.slug}/`} className="dac-blog-card-v2">
+                        <Link key={post.slug} href={`/blogs/${post.slug}/`} className="dac-blog-card-v2">
                           <div className="dac-blog-card-v2__media">
                             {post.featuredImage ? (
                               <img
@@ -239,6 +229,6 @@ export default function BlogListPage() {
           )}
         </div>
       </section>
-    </main>
+    </>
   );
 }

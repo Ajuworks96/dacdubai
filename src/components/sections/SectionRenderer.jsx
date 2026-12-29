@@ -1,4 +1,6 @@
-import { Link } from 'react-router-dom';
+'use client';
+
+import Link from 'next/link';
 import ClientLogoCarousel from './ClientLogoCarousel';
 import FlipCardGrid from './FlipCardGrid';
 import FaqAccordion from './FaqAccordion';
@@ -42,7 +44,7 @@ export function ActionButtons({ items = [], isDark = false }) {
 
         if (btn.href?.startsWith('/') && !btn.external) {
           return (
-            <Link key={idx} to={btn.href} className={cls}>
+            <Link key={idx} href={btn.href} className={cls}>
               {btn.label}
             </Link>
           );
@@ -68,7 +70,7 @@ function renderBlock(block, idx, { isDark, projects }) {
   switch (block.type) {
     case 'heading': {
       const Tag = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'].includes(block.level) ? block.level : 'h2';
-      const content = block.href?.startsWith('/') ? <Link to={block.href}>{block.text}</Link> : block.text;
+      const content = block.href?.startsWith('/') ? <Link href={block.href}>{block.text}</Link> : block.text;
       return (
         <Tag key={idx} className={Tag === 'h2' ? 'dac-section-heading' : undefined}>
           {content}
@@ -90,7 +92,7 @@ function renderBlock(block, idx, { isDark, projects }) {
       return (
         <div key={idx} className="dac-media-frame">
           {block.href?.startsWith('/') ? (
-            <Link to={block.href}>
+            <Link href={block.href}>
               <img
                 src={block.src}
                 alt={block.alt || 'DAC Dubai LED Solutions'}
@@ -179,7 +181,7 @@ function renderBlock(block, idx, { isDark, projects }) {
               <i className="fas fa-check-circle" aria-hidden="true" />
               {li.href ? (
                 li.href.startsWith('/') ? (
-                  <Link to={li.href}>{li.text}</Link>
+                  <Link href={li.href}>{li.text}</Link>
                 ) : (
                   <a href={li.href} {...(li.external ? { target: '_blank', rel: 'noreferrer' } : {})}>
                     {li.text}
@@ -283,11 +285,11 @@ export default function SectionRenderer({ sections = [], pageTitle = '', project
             >
               <div className="dac-container page-hero-inner">
                 <div className="dac-breadcrumb">
-                  <Link to="/">Home</Link>
+                  <Link href="/">Home</Link>
                   {!isAbout ? (
                     <>
                       <i className="fas fa-chevron-right" style={{ fontSize: '10px' }} aria-hidden="true" />
-                      <Link to="/services/">Services</Link>
+                      <Link href="/services/">Services</Link>
                     </>
                   ) : null}
                   <i className="fas fa-chevron-right" style={{ fontSize: '10px' }} aria-hidden="true" />

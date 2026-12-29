@@ -1,37 +1,12 @@
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+'use client';
+
+import Link from 'next/link';
 import { BROCHURE_URL } from '../data/navigation';
-import { fetchPageBySlug } from '../services/wpApi';
-import { applyPageSeo } from '../utils/seo';
 import { handleWpImageError, toMirroredAssetUrl } from '../utils/wpUrl';
 import SectionRenderer from '../components/sections/SectionRenderer';
 
-export default function AboutPage() {
-  const [page, setPage] = useState(null);
-
-  useEffect(() => {
-    applyPageSeo({
-      title: page?.seo?.title || 'About Us – DAC Dubai | Digital Advertising Company',
-      description:
-        page?.seo?.description ||
-        'Learn about DAC LED Advertising Dubai — ISO 9001:2015 certified supplier of LED screens, LCD walls, digital signage, and exhibition branding across the UAE & GCC.',
-      canonicalPath: '/about-us/',
-      image: page?.seo?.ogImage || '/wp-content/uploads/2025/10/About-Us-Section-Image.png',
-    });
-  }, [page]);
-
-  useEffect(() => {
-    let mounted = true;
-    fetchPageBySlug('about-us').then((res) => {
-      if (mounted && res) setPage(res);
-    });
-    return () => {
-      mounted = false;
-    };
-  }, []);
-
+export default function AboutView({ page = null }) {
   const sections = page?.sections || [];
-  // Keep sections 0..5 via universal parser; render section 6 (ISO 9001 certificate) as crisp balanced 2-column split
   const mainSections = sections.slice(0, 6);
   const isoSection = sections[6];
   const isoImg =
@@ -94,7 +69,7 @@ export default function AboutPage() {
               </div>
 
               <div className="dac-btn-group" style={{ marginTop: '12px' }}>
-                <Link to="/contact-us/" className="dac-btn dac-btn-primary">
+                <Link href="/contact-us/" className="dac-btn dac-btn-primary">
                   Request Consultation
                 </Link>
                 <a href={BROCHURE_URL} target="_blank" rel="noopener noreferrer" className="dac-btn dac-btn-outline">

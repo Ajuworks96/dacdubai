@@ -1,8 +1,7 @@
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+'use client';
+
+import Link from 'next/link';
 import { BROCHURE_URL, MEGA_MENU_CATEGORIES } from '../data/navigation';
-import { fetchPageBySlug } from '../services/wpApi';
-import { applyPageSeo } from '../utils/seo';
 import PhotoGallery from '../components/sections/PhotoGallery';
 
 const SERVICE_CAT_MEDIA = {
@@ -14,30 +13,7 @@ const SERVICE_CAT_MEDIA = {
   Printing: '/wp-content/uploads/2026/02/banner-printing-service-1.jpg',
 };
 
-export default function ServicesPage() {
-  const [page, setPage] = useState(null);
-
-  useEffect(() => {
-    applyPageSeo({
-      title: page?.seo?.title || 'Services – DAC Dubai | LED Screens, Signage, Rental & Printing',
-      description:
-        page?.seo?.description ||
-        'Complete LED display screens, LCD video walls, architectural 2D/3D signage, rental screens, exhibition stands, and large-format printing across Dubai & UAE.',
-      canonicalPath: '/services/',
-      image: page?.seo?.ogImage || '/wp-content/uploads/2026/02/5IpxpYJeZIEqRAaYop9m8.png',
-    });
-  }, [page]);
-
-  useEffect(() => {
-    let mounted = true;
-    fetchPageBySlug('services').then((res) => {
-      if (mounted && res) setPage(res);
-    });
-    return () => {
-      mounted = false;
-    };
-  }, []);
-
+export default function ServicesView({ page = null }) {
   const wpGallery =
     page?.sections
       ?.flatMap((s) => s.blocks)
@@ -51,7 +27,7 @@ export default function ServicesPage() {
       >
         <div className="dac-container page-hero-inner">
           <div className="dac-breadcrumb">
-            <Link to="/">Home</Link>
+            <Link href="/">Home</Link>
             <i className="fas fa-chevron-right" style={{ fontSize: '10px' }} aria-hidden="true" />
             <span>Services</span>
           </div>
@@ -60,7 +36,7 @@ export default function ServicesPage() {
             End-to-end digital display systems, turnkey architectural signage, short-term rental LED screens, exhibition stands, and large-format printing delivered across Dubai and the UAE.
           </p>
           <div className="dac-btn-group">
-            <Link to="/contact-us/" className="dac-btn dac-btn-white">
+            <Link href="/contact-us/" className="dac-btn dac-btn-white">
               Request a Quote
             </Link>
             <a href={BROCHURE_URL} target="_blank" rel="noopener noreferrer" className="dac-btn dac-btn-outline-light">
@@ -83,13 +59,13 @@ export default function ServicesPage() {
                 <ul className="service-overview-list">
                   {cat.items.map((sub) => (
                     <li key={sub.label}>
-                      <Link to={sub.to} style={{ textDecoration: 'none', color: 'inherit', fontWeight: 500 }}>
+                      <Link href={sub.to} style={{ textDecoration: 'none', color: 'inherit', fontWeight: 500 }}>
                         {sub.label}
                       </Link>
                     </li>
                   ))}
                 </ul>
-                <Link to={cat.to} className="dac-btn dac-btn-primary dac-btn-sm">
+                <Link href={cat.to} className="dac-btn dac-btn-primary dac-btn-sm">
                   Explore {cat.title}
                 </Link>
               </article>
@@ -120,7 +96,7 @@ export default function ServicesPage() {
               <a href={BROCHURE_URL} target="_blank" rel="noopener noreferrer" className="dac-btn dac-btn-white">
                 Download Catalogue
               </a>
-              <Link to="/contact-us/" className="dac-btn dac-btn-outline-light">
+              <Link href="/contact-us/" className="dac-btn dac-btn-outline-light">
                 Contact Our Team
               </Link>
             </div>

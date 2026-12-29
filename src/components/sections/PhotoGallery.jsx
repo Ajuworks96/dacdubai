@@ -1,3 +1,5 @@
+'use client';
+
 import { useState } from 'react';
 import { handleWpImageError } from '../../utils/wpUrl';
 import Lightbox from '../Lightbox';

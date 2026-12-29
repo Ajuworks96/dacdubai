@@ -1,61 +1,21 @@
-import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { fetchAllProjects, fetchProjectBySlug } from '../services/wpApi';
-import { applyPageSeo } from '../utils/seo';
+'use client';
+
+import { useState } from 'react';
+import Link from 'next/link';
 import { handleWpImageError, toCssBgFallback } from '../utils/wpUrl';
 import { decodeHtmlEntities } from '../utils/wpContentParser';
 import Lightbox from '../components/Lightbox';
 import ProjectCard from '../components/ProjectCard';
 
-export default function ProjectDetailPage() {
-  const { slug } = useParams();
-  const [project, setProject] = useState(null);
-  const [others, setOthers] = useState([]);
-  const [loading, setLoading] = useState(true);
+export default function ProjectDetailView({ project = null, others = [] }) {
   const [lightboxIdx, setLightboxIdx] = useState(null);
-
-  useEffect(() => {
-    let active = true;
-    setLoading(true);
-    Promise.all([fetchProjectBySlug(slug), fetchAllProjects()]).then(([current, all]) => {
-      if (!active) return;
-      setProject(current);
-      setOthers((all || []).filter((p) => p.slug !== current?.slug).slice(0, 3));
-      setLoading(false);
-    });
-    return () => {
-      active = false;
-    };
-  }, [slug]);
-
-  useEffect(() => {
-    if (project?.title) {
-      applyPageSeo({
-        title: project.seo?.title || `${decodeHtmlEntities(project.title)} – Projects – DAC Dubai`,
-        description: project.seo?.description || project.paragraphs?.[0] || '',
-        canonicalPath: `/project/${project.slug}/`,
-        image: project.seo?.ogImage || project.featuredImage,
-        noindex: project.seo?.noindex,
-      });
-    }
-  }, [project]);
-
-  if (loading) {
-    return (
-      <section className="dac-section" style={{ textAlign: 'center', minHeight: '420px' }}>
-        <div className="dac-container">
-          <p style={{ color: 'var(--dac-blue)', fontWeight: 600 }}>Loading project…</p>
-        </div>
-      </section>
-    );
-  }
 
   if (!project) {
     return (
       <section className="dac-section" style={{ textAlign: 'center', minHeight: '420px' }}>
         <div className="dac-container">
           <h1>Project Not Found</h1>
-          <Link to="/projects/" className="dac-btn dac-btn-primary">
+          <Link href="/projects/" className="dac-btn dac-btn-primary">
             View All Projects
           </Link>
         </div>
@@ -81,9 +41,9 @@ export default function ProjectDetailPage() {
       >
         <div className="dac-container page-hero-inner">
           <div className="dac-breadcrumb">
-            <Link to="/">Home</Link>
+            <Link href="/">Home</Link>
             <i className="fas fa-chevron-right" style={{ fontSize: '10px' }} aria-hidden="true" />
-            <Link to="/projects/">Projects</Link>
+            <Link href="/projects/">Projects</Link>
             <i className="fas fa-chevron-right" style={{ fontSize: '10px' }} aria-hidden="true" />
             <span>{project.title}</span>
           </div>
@@ -127,10 +87,10 @@ export default function ProjectDetailPage() {
                 </ul>
               ) : null}
               <div className="dac-btn-group" style={{ marginTop: '10px' }}>
-                <Link to="/contact-us/" className="dac-btn dac-btn-primary">
+                <Link href="/contact-us/" className="dac-btn dac-btn-primary">
                   Request Similar Installation
                 </Link>
-                <Link to="/projects/" className="dac-btn dac-btn-outline">
+                <Link href="/projects/" className="dac-btn dac-btn-outline">
                   All Projects
                 </Link>
               </div>
@@ -143,7 +103,7 @@ export default function ProjectDetailPage() {
               <div className="dac-gallery-grid">
                 {galleryImgs.map((img, i) => (
                   <button
-                    key={img.src}
+                    key={`${img.src}-${i}`}
                     type="button"
                     className="dac-gallery-item"
                     onClick={() => setLightboxIdx(i)}

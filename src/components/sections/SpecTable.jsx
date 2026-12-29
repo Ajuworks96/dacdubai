@@ -1,4 +1,6 @@
-import { Link } from 'react-router-dom';
+'use client';
+
+import Link from 'next/link';
 import { toMirroredAssetUrl, normalizeInternalPath } from '../../utils/wpUrl';
 
 export default function SpecTable({ headers = [], rows = [] }) {
@@ -37,7 +39,7 @@ export default function SpecTable({ headers = [], rows = [] }) {
                     ) : null}
                     {hasRealBtn ? (
                       btnHref.startsWith('/') ? (
-                        <Link to={btnHref} className="dac-btn dac-btn-primary dac-btn-sm" style={{ marginTop: '8px' }}>
+                        <Link href={btnHref} className="dac-btn dac-btn-primary dac-btn-sm" style={{ marginTop: '8px' }}>
                           {cell.buttonText}
                         </Link>
                       ) : (

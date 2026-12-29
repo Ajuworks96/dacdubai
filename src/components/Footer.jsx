@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { FOOTER_QUICK_LINKS, FOOTER_SERVICES, SITE_LOGO } from '../data/navigation';
 
 export default function Footer() {
@@ -7,7 +7,7 @@ export default function Footer() {
       <div className="dac-container">
         <div className="dac-footer-main">
           <div>
-            <Link to="/" aria-label="DAC Dubai Home">
+            <Link href="/" aria-label="DAC Dubai Home">
               <img src={SITE_LOGO} alt="DAC LED Advertising L.L.C" className="dac-footer-logo" />
             </Link>
             <p className="dac-footer-about">
@@ -20,7 +20,7 @@ export default function Footer() {
             <ul className="dac-footer-list">
               {FOOTER_SERVICES.map((item) => (
                 <li key={item.to}>
-                  <Link to={item.to}>{item.label}</Link>
+                  <Link href={item.to}>{item.label}</Link>
                 </li>
               ))}
             </ul>
@@ -31,7 +31,7 @@ export default function Footer() {
             <ul className="dac-footer-list">
               {FOOTER_QUICK_LINKS.map((item) => (
                 <li key={item.to}>
-                  <Link to={item.to}>{item.label}</Link>
+                  <Link href={item.to}>{item.label}</Link>
                 </li>
               ))}
             </ul>
