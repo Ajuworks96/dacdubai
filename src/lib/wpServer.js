@@ -78,8 +78,14 @@ function extractWpSeo(lp, { title = '', description = '', image = '' } = {}) {
     image ||
     '';
 
+  const candidateTitle = ds.title || yh.title || '';
+  const safeSeoTitle =
+    lp?.slug === 'home' && candidateTitle.trim().toLowerCase() === 'home'
+      ? ''
+      : candidateTitle;
+
   return {
-    title: ds.title || yh.title || '',
+    title: safeSeoTitle,
     description: ds.description || yh.description || yh.og_description || rawExcerpt || description || '',
     ogImage: ogImg,
     canonical: ds.canonical || yh.canonical || '',

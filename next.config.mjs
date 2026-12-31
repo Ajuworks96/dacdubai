@@ -1,11 +1,27 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { LEGACY_REDIRECTS } from './src/data/legacyRedirects.js';
 
-const WP_TARGET = (
-  process.env.WP_BASE_URL ||
-  process.env.NEXT_PUBLIC_WP_BASE_URL ||
-  process.env.VITE_WP_BASE_URL ||
-  'https://dacdubai.com'
-).replace(/\/$/, '');
+function resolveWpTarget() {
+  const envUrl =
+    process.env.WP_BASE_URL ||
+    process.env.NEXT_PUBLIC_WP_BASE_URL ||
+    process.env.VITE_WP_BASE_URL;
+  if (envUrl) return envUrl.replace(/\/$/, '');
+
+  try {
+    const cfgPath = path.join(process.cwd(), 'public', 'wp-config.json');
+    if (fs.existsSync(cfgPath)) {
+      const cfg = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
+      if (cfg?.wpBaseUrl) return String(cfg.wpBaseUrl).replace(/\/$/, '');
+    }
+  } catch {
+    // Fallback cleanly
+  }
+  return 'https://dacdubai.com';
+}
+
+const WP_TARGET = resolveWpTarget();
 
 const SECURITY_HEADERS = [
   { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains; preload' },
